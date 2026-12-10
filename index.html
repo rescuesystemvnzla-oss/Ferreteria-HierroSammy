@@ -84,8 +84,6 @@
           </button>
           <button onclick="setCurrencyMode('BS')" id="btn-curr-BS" class="curr-btn px-2.5 py-0.5 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white cursor-pointer">
             Bs.
-          </button>
-        </div>
       </div>
     </div>
   </div>
@@ -196,6 +194,9 @@
           <a href="#catalogo-section" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold px-6 py-3 rounded-xl text-sm transition shadow-md">
             Ver Productos Disponibles
           </a>
+          <button onclick="exportCatalogJSON()" class="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-4 py-3 rounded-xl text-sm transition cursor-pointer">
+            Descargar Catálogo JSON
+          </button>
         </div>
       </div>
 
@@ -293,13 +294,13 @@
       </div>
 
       <div>
-        <h4 class="font-display font-bold text-white uppercase tracking-wider text-sm mb-3">Catálogo Impreso</h4>
+        <h4 class="font-display font-bold text-white uppercase tracking-wider text-sm mb-3">Datos y Exportación</h4>
         <p class="text-xs text-slate-400 mb-3">
-          Descarga nuestra versión lista para imprimir con todos los códigos SKU, descripciones y precios actualizados en Divisas y Bolívares.
+          Puedes descargar la estructura completa del catálogo actual en formato JSON para integraciones o respaldo local.
         </p>
-        <a href="catalogo Hierro Sammy.pdf" download="catalogo Hierro Sammy.pdf" class="inline-flex items-center gap-2 bg-brand-accent hover:bg-brand-accentHover text-white px-4 py-2 rounded-lg text-xs font-bold transition shadow-sm cursor-pointer">
-          <span>📄 Exportar Catálogo Físico</span>
-        </a>
+        <button onclick="exportCatalogJSON()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer">
+          ⬇ Exportar Inventario a JSON
+        </button>
       </div>
     </div>
     <div class="bg-black/40 py-3.5 text-center text-xs text-slate-400 border-t border-white/10">
@@ -675,6 +676,17 @@
 
       catalogJSON.productos = items;
       catalogJSON.fechaActualizacion = new Date().toISOString();
+    }
+
+    function exportCatalogJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(catalogJSON, null, 2));
+      const downloadAnchor = document.createElement("a");
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "catalogo_hierro_sammy.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      showToast("Archivo catalogo_hierro_sammy.json descargado");
     }
 
     function getProductStockStatus(item) {
