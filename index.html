@@ -84,6 +84,8 @@
           </button>
           <button onclick="setCurrencyMode('BS')" id="btn-curr-BS" class="curr-btn px-2.5 py-0.5 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white cursor-pointer">
             Bs.
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1020,10 +1022,10 @@
                   $${lineUsd.toFixed(2)} <span class="text-slate-400 font-normal">| Bs. ${lineBs.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               </div>
-              <div class="flex items-center bg-slate-100 rounded-lg border border-slate-200">
-                <button onclick="updateCartQty('${safeCode}', -1)" class="w-7 h-7 font-bold text-slate-700 hover:bg-slate-200 rounded-l-lg cursor-pointer">−</button>
-                <span class="w-7 text-center text-xs font-extrabold">${entry.qty}</span>
-                <button onclick="updateCartQty('${safeCode}', 1)" ${reachedLimit ? "disabled" : ""} class="w-7 h-7 font-bold rounded-r-lg ${reachedLimit ? "text-slate-300 cursor-not-allowed" : "text-slate-700 hover:bg-slate-200 cursor-pointer"}">+</button>
+              <div class="flex items-center bg-slate-100 rounded-lg border border-slate-300 text-brand-primary">
+                <button onclick="updateCartQty('${safeCode}', -1)" class="w-7 h-7 font-extrabold text-brand-primary hover:bg-slate-200 rounded-l-lg cursor-pointer">−</button>
+                <span class="min-w-7 px-1 text-center text-xs font-extrabold text-brand-primary select-none">${entry.qty}</span>
+                <button onclick="updateCartQty('${safeCode}', 1)" ${reachedLimit ? "disabled" : ""} class="w-7 h-7 font-extrabold rounded-r-lg ${reachedLimit ? "text-slate-300 cursor-not-allowed" : "text-brand-primary hover:bg-slate-200 cursor-pointer"}">+</button>
               </div>
             </div>
           `;
