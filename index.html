@@ -190,15 +190,12 @@
           TODO EN HIERRO, ACERO Y <span class="text-amber-300">FERRETERÍA</span>
         </h2>
         <p class="text-slate-200 text-xs sm:text-base mb-4 sm:mb-5 max-w-xl">
-          Consulta stock en tiempo real, precios en Divisas y Bolívares calculados automáticamente y envía tu orden de compra directo a nuestro asesor <strong>Armando Diaz</strong>.
+          Abastece tu obra, taller o negocio con materiales de construcción, acero y herramientas de alta resistencia. Precios competitivos al mayor y detal con atención directa de <strong>Armando Diaz</strong>.
         </p>
         <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3">
           <a href="#catalogo-section" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm transition shadow-md">
             Ver Productos
           </a>
-          <button onclick="exportCatalogJSON()" class="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm transition cursor-pointer">
-            Catálogo JSON
-          </button>
         </div>
       </div>
 
@@ -267,7 +264,7 @@
 
   <!-- FOOTER CORPORATIVO -->
   <footer class="bg-brand-dark text-slate-300 border-t-4 border-brand-accent mt-10">
-    <div class="max-w-7xl mx-auto px-4 py-8 sm:py-10 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+    <div class="max-w-7xl mx-auto px-4 py-8 sm:py-10 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
       <div>
         <div class="flex items-center gap-3 mb-3">
           <img src="https://i.ibb.co/9kJ1CHYC/logo-transparete.png" alt="Hierro Sammy" class="h-10 bg-white p-1 rounded-lg" />
@@ -293,16 +290,6 @@
             <a href="https://wa.me/584144077442" target="_blank" class="text-emerald-400 hover:underline font-mono font-bold">+58 414-4077442</a>
           </li>
         </ul>
-      </div>
-
-      <div>
-        <h4 class="font-display font-bold text-white uppercase tracking-wider text-sm mb-3">Datos y Exportación</h4>
-        <p class="text-xs text-slate-400 mb-3">
-          Puedes descargar la estructura completa del catálogo actual en formato JSON para integraciones o respaldo local.
-        </p>
-        <button onclick="exportCatalogJSON()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer">
-          ⬇ Exportar Inventario a JSON
-        </button>
       </div>
     </div>
     <div class="bg-black/40 py-3.5 text-center text-xs text-slate-400 border-t border-white/10">
@@ -681,17 +668,6 @@
 
       catalogJSON.productos = items;
       catalogJSON.fechaActualizacion = new Date().toISOString();
-    }
-
-    function exportCatalogJSON() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(catalogJSON, null, 2));
-      const downloadAnchor = document.createElement("a");
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", "catalogo_hierro_sammy.json");
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-      showToast("Archivo catalogo_hierro_sammy.json descargado");
     }
 
     function getProductStockStatus(item) {
