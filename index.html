@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Hierro Sammy, C.A | Catálogo Digital Ferretero</title>
   <link rel="icon" type="image/png" href="https://i.ibb.co/8ncqcdGg/Logo-White.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -39,7 +39,7 @@
       overflow-x: hidden;
     }
     .font-display {
-      font-family: 'Barlow', sans-serif;
+      font-family: 'Barlow', 'sans-serif';
     }
     /* Ocultar barra de scroll en pestañas horizontales manteniendo funcionalidad */
     .no-scrollbar::-webkit-scrollbar {
@@ -60,29 +60,29 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP UTILITY BAR (Estilo Retail / MultiMax) -->
-  <div class="bg-brand-dark text-white text-xs border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <span class="inline-flex items-center gap-1.5 bg-white/10 px-2.5 py-0.5 rounded-full font-semibold">
-          <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Tasa BCV:</span>
+  <!-- TOP UTILITY BAR (Optimizado para pantallas pequeñas 360px+) -->
+  <div class="bg-brand-dark text-white text-[11px] sm:text-xs border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="inline-flex items-center gap-1 sm:gap-1.5 bg-white/10 px-2 sm:px-2.5 py-0.5 rounded-full font-semibold">
+          <span id="status-dot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>BCV:</span>
           <strong id="display-bcv-rate" class="text-amber-300">Cargando...</strong>
         </span>
         <span class="hidden md:inline text-slate-400">|</span>
         <span class="hidden md:inline text-slate-300">Ventas al Mayor y Detal • RIF: J-50055307-2</span>
       </div>
 
-      <div class="flex items-center gap-3">
-        <!-- Selector de Moneda -->
+      <div class="flex items-center gap-2">
+        <!-- Selector de Moneda Compacto -->
         <div class="flex items-center bg-white/10 p-0.5 rounded-lg" role="group">
-          <button onclick="setCurrencyMode('BOTH')" id="btn-curr-BOTH" class="curr-btn px-2.5 py-0.5 rounded-md text-[11px] font-bold transition bg-brand-accent text-white cursor-pointer">
+          <button onclick="setCurrencyMode('BOTH')" id="btn-curr-BOTH" class="curr-btn px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold transition bg-brand-accent text-white cursor-pointer">
             $ + Bs.
           </button>
-          <button onclick="setCurrencyMode('USD')" id="btn-curr-USD" class="curr-btn px-2.5 py-0.5 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white cursor-pointer">
-            USD ($)
+          <button onclick="setCurrencyMode('USD')" id="btn-curr-USD" class="curr-btn px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold transition text-slate-300 hover:text-white cursor-pointer">
+            USD
           </button>
-          <button onclick="setCurrencyMode('BS')" id="btn-curr-BS" class="curr-btn px-2.5 py-0.5 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white cursor-pointer">
+          <button onclick="setCurrencyMode('BS')" id="btn-curr-BS" class="curr-btn px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold transition text-slate-300 hover:text-white cursor-pointer">
             Bs.
           </button>
         </div>
@@ -90,37 +90,37 @@
     </div>
   </div>
 
-  <!-- MAIN HEADER (Estilo E-Commerce MultiMax) -->
+  <!-- MAIN HEADER (Adaptado a móviles compactos como Tecno Spark 7T) -->
   <header class="bg-brand-primary text-white sticky top-0 z-40 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-3.5">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex flex-col lg:flex-row items-center justify-between gap-2.5 sm:gap-3.5">
       
       <!-- Logo & H1 Oficial -->
-      <div class="flex items-center justify-between w-full lg:w-auto">
-        <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-3 group">
-          <div class="bg-white p-1.5 rounded-xl shadow-md flex items-center justify-center transition-transform group-hover:scale-105">
+      <div class="flex items-center justify-between w-full lg:w-auto gap-2">
+        <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2 sm:gap-3 group min-w-0">
+          <div class="bg-white p-1 sm:p-1.5 rounded-xl shadow-md flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
             <img 
               src="https://i.ibb.co/9kJ1CHYC/logo-transparete.png" 
               onerror="this.src='img/logo.png'"
               alt="Logo Hierro Sammy, C.A" 
-              class="h-10 sm:h-12 w-auto object-contain"
+              class="h-8 sm:h-12 w-auto object-contain"
             />
           </div>
-          <div>
-            <h1 class="font-display font-black text-2xl sm:text-3xl tracking-tight uppercase leading-none text-white">
+          <div class="min-w-0">
+            <h1 class="font-display font-black text-lg sm:text-3xl tracking-tight uppercase leading-none text-white truncate">
               Hierro Sammy, <span class="text-brand-accent">C.A</span>
             </h1>
-            <p class="text-[11px] text-slate-300 font-medium tracking-wider uppercase mt-0.5">
+            <p class="text-[9px] sm:text-[11px] text-slate-300 font-medium tracking-wider uppercase mt-0.5 truncate">
               Ferretería • Acero • Construcción
             </p>
           </div>
         </a>
 
         <!-- Botón Carrito Móvil -->
-        <button onclick="toggleCartDrawer()" class="lg:hidden relative bg-brand-accent hover:bg-brand-accentHover text-white p-2.5 rounded-xl font-bold flex items-center gap-1.5 shadow-md cursor-pointer">
+        <button onclick="toggleCartDrawer()" class="lg:hidden relative bg-brand-accent hover:bg-brand-accentHover text-white p-2 sm:p-2.5 rounded-xl font-bold flex items-center gap-1.5 shadow-md shrink-0 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
-          <span id="cart-badge-mobile" class="bg-brand-dark text-white text-xs font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+          <span id="cart-badge-mobile" class="bg-brand-dark text-white text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
         </button>
       </div>
 
@@ -131,12 +131,12 @@
             type="text"
             id="search-input"
             oninput="applyFilters()"
-            placeholder="¿Qué herramienta o material buscas hoy? (Ej: Cabilla, Cemento, SKU...)"
-            class="w-full bg-white text-slate-900 placeholder-slate-400 pl-4 pr-24 py-3 rounded-xl font-medium text-sm border-2 border-transparent focus:border-brand-accent focus:outline-none shadow-sm"
+            placeholder="Buscar herramienta, material o SKU..."
+            class="w-full bg-white text-slate-900 placeholder-slate-400 pl-3.5 sm:pl-4 pr-20 sm:pr-24 py-2 sm:py-3 rounded-xl font-medium text-xs sm:text-sm border-2 border-transparent focus:border-brand-accent focus:outline-none shadow-sm"
           />
-          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-14 text-slate-400 hover:text-slate-700 p-1.5 cursor-pointer font-bold">✕</button>
-          <button onclick="applyFilters()" class="absolute right-1.5 top-1.5 bottom-1.5 bg-brand-accent hover:bg-brand-accentHover text-white px-4 rounded-lg flex items-center justify-center font-bold transition cursor-pointer">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-12 sm:right-14 text-slate-400 hover:text-slate-700 p-1.5 cursor-pointer font-bold">✕</button>
+          <button onclick="applyFilters()" class="absolute right-1.5 top-1.5 bottom-1.5 bg-brand-accent hover:bg-brand-accentHover text-white px-3 sm:px-4 rounded-lg flex items-center justify-center font-bold transition cursor-pointer">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
             </svg>
           </button>
@@ -169,78 +169,78 @@
       </div>
     </div>
 
-    <!-- BARRA DE CATEGORÍAS HORIZONTAL (Estilo Navegación Retail) -->
+    <!-- BARRA DE CATEGORÍAS HORIZONTAL -->
     <nav class="bg-brand-secondary border-t border-white/10">
-      <div class="max-w-7xl mx-auto px-4">
-        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4">
+        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1.5 sm:py-2">
           <!-- Renderizado dinámico desde Inventario.csv -->
         </div>
       </div>
     </nav>
   </header>
 
-  <!-- HERO BANNER PROMOCIONAL (Estilo Carrusel/Banner Retail MultiMax) -->
-  <section class="max-w-7xl w-full mx-auto px-4 pt-6">
-    <div class="bg-gradient-to-r from-brand-primary via-brand-secondary to-brand-primary rounded-2xl p-6 sm:p-9 text-white shadow-lg relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-6 border border-slate-200/20">
+  <!-- HERO BANNER PROMOCIONAL -->
+  <section class="max-w-7xl w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
+    <div class="bg-gradient-to-r from-brand-primary via-brand-secondary to-brand-primary rounded-2xl p-4 sm:p-9 text-white shadow-lg relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 border border-slate-200/20">
       <div class="max-w-2xl z-10 text-center lg:text-left">
-        <span class="inline-block bg-brand-accent text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3 shadow-xs">
+        <span class="inline-block bg-brand-accent text-white text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full mb-2 sm:mb-3 shadow-xs">
           Catálogo Oficial en Línea
         </span>
-        <h2 class="font-display font-black text-3xl sm:text-5xl uppercase tracking-tight leading-none mb-3">
+        <h2 class="font-display font-black text-2xl sm:text-5xl uppercase tracking-tight leading-none mb-2 sm:mb-3">
           TODO EN HIERRO, ACERO Y <span class="text-amber-300">FERRETERÍA</span>
         </h2>
-        <p class="text-slate-200 text-sm sm:text-base mb-5 max-w-xl">
+        <p class="text-slate-200 text-xs sm:text-base mb-4 sm:mb-5 max-w-xl">
           Consulta stock en tiempo real, precios en Divisas y Bolívares calculados automáticamente y envía tu orden de compra directo a nuestro asesor <strong>Armando Diaz</strong>.
         </p>
-        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
-          <a href="#catalogo-section" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold px-6 py-3 rounded-xl text-sm transition shadow-md">
-            Ver Productos Disponibles
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3">
+          <a href="#catalogo-section" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm transition shadow-md">
+            Ver Productos
           </a>
-          <button onclick="exportCatalogJSON()" class="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-4 py-3 rounded-xl text-sm transition cursor-pointer">
-            Descargar Catálogo JSON
+          <button onclick="exportCatalogJSON()" class="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+            Catálogo JSON
           </button>
         </div>
       </div>
 
       <!-- Tarjetas de Resumen Rápido -->
-      <div class="grid grid-cols-2 gap-3 w-full max-w-sm z-10">
-        <div class="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-xl">
-          <div class="text-slate-300 text-xs font-semibold uppercase">Catálogo Total</div>
-          <div id="stat-total-products" class="font-display font-black text-3xl text-white mt-1">0</div>
-          <div class="text-[11px] text-amber-300 mt-0.5">Artículos registrados</div>
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-sm z-10">
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 p-3 sm:p-4 rounded-xl">
+          <div class="text-slate-300 text-[10px] sm:text-xs font-semibold uppercase">Catálogo Total</div>
+          <div id="stat-total-products" class="font-display font-black text-2xl sm:text-3xl text-white mt-0.5 sm:mt-1">0</div>
+          <div class="text-[10px] sm:text-[11px] text-amber-300 mt-0.5">Artículos registrados</div>
         </div>
-        <div class="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-xl">
-          <div class="text-slate-300 text-xs font-semibold uppercase">En Existencia</div>
-          <div id="stat-in-stock" class="font-display font-black text-3xl text-emerald-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-200 mt-0.5">Listos para despacho</div>
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 p-3 sm:p-4 rounded-xl">
+          <div class="text-slate-300 text-[10px] sm:text-xs font-semibold uppercase">En Existencia</div>
+          <div id="stat-in-stock" class="font-display font-black text-2xl sm:text-3xl text-emerald-400 mt-0.5 sm:mt-1">0</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-200 mt-0.5">Listos para despacho</div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- CONTENIDO PRINCIPAL: GRILLA DE PRODUCTOS -->
-  <main id="catalogo-section" class="flex-1 max-w-7xl w-full mx-auto px-4 py-7">
+  <main id="catalogo-section" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-7">
     
     <!-- Barra de Control y Ordenamiento -->
-    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200 shadow-xs mb-4 sm:mb-6 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
       <div class="flex items-center gap-2">
-        <span class="w-2 h-6 bg-brand-accent rounded-full"></span>
-        <h3 class="font-display font-extrabold text-xl uppercase text-brand-primary" id="active-category-title">
+        <span class="w-1.5 sm:w-2 h-5 sm:h-6 bg-brand-accent rounded-full"></span>
+        <h3 class="font-display font-extrabold text-base sm:text-xl uppercase text-brand-primary" id="active-category-title">
           Todos los Productos
         </h3>
-        <span id="results-counter" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">
+        <span id="results-counter" class="text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-600 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full">
           0 productos
         </span>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
         <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer select-none">
           <input type="checkbox" id="only-stock-checkbox" onchange="applyFilters()" class="rounded text-brand-accent focus:ring-brand-accent" />
           <span>Solo disponibles</span>
         </label>
 
-        <select id="sort-select" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg px-3 py-2 focus:outline-none focus:border-brand-primary">
-          <option value="DEFAULT">Ordenar por: Relevancia</option>
+        <select id="sort-select" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg px-2.5 py-1.5 sm:px-3 sm:py-2 focus:outline-none focus:border-brand-primary">
+          <option value="DEFAULT">Orden: Relevancia</option>
           <option value="PRICE_ASC">Precio: Menor a Mayor</option>
           <option value="PRICE_DESC">Precio: Mayor a Menor</option>
           <option value="NAME_ASC">Nombre: A - Z</option>
@@ -249,13 +249,13 @@
     </div>
 
     <!-- Grilla de Tarjetas Estilo Retail -->
-    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"></div>
 
     <!-- Estado Vacío / Diagnóstico CSV -->
-    <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center my-6 shadow-xs">
+    <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center my-6 shadow-xs">
       <div class="text-4xl mb-3">📦</div>
-      <h3 class="font-display font-extrabold text-2xl uppercase text-brand-primary mb-1">No se encontraron productos</h3>
-      <p class="text-sm text-slate-500 max-w-md mx-auto mb-3">
+      <h3 class="font-display font-extrabold text-xl sm:text-2xl uppercase text-brand-primary mb-1">No se encontraron productos</h3>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mb-3">
         Asegúrate de que el archivo <strong>Inventario.csv</strong> esté en la carpeta raíz junto a <strong>index.html</strong>.
       </p>
       <p id="csv-debug-info" class="text-xs text-slate-400 font-mono bg-slate-50 p-2 rounded max-w-lg mx-auto mb-4"></p>
@@ -266,8 +266,8 @@
   </main>
 
   <!-- FOOTER CORPORATIVO -->
-  <footer class="bg-brand-dark text-slate-300 border-t-4 border-brand-accent mt-12">
-    <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+  <footer class="bg-brand-dark text-slate-300 border-t-4 border-brand-accent mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-8 sm:py-10 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
       <div>
         <div class="flex items-center gap-3 mb-3">
           <img src="https://i.ibb.co/9kJ1CHYC/logo-transparete.png" alt="Hierro Sammy" class="h-10 bg-white p-1 rounded-lg" />
@@ -310,61 +310,69 @@
     </div>
   </footer>
 
-  <!-- MODAL DE DETALLE DE PRODUCTO -->
-  <div id="product-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200">
-      <div class="bg-brand-primary text-white px-5 py-3.5 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span id="modal-sku" class="bg-brand-accent text-white font-bold text-xs px-2.5 py-0.5 rounded-md uppercase">SKU</span>
-          <span id="modal-category" class="text-xs text-slate-200 font-semibold uppercase tracking-wider">CATEGORÍA</span>
+  <!-- MODAL DE DETALLE DE PRODUCTO (ADAPTADO A PANTALLAS PEQUEÑAS COMO TECNO SPARK 7T) -->
+  <div id="product-modal" onclick="if (event.target === this) closeProductModal()" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+      
+      <!-- Cabecera fija siempre visible con botón X -->
+      <div class="bg-brand-primary text-white px-3.5 sm:px-5 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <span id="modal-sku" class="bg-brand-accent text-white font-bold text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-md uppercase shrink-0">SKU</span>
+          <span id="modal-category" class="text-[11px] sm:text-xs text-slate-200 font-semibold uppercase tracking-wider truncate">CATEGORÍA</span>
         </div>
-        <button onclick="closeProductModal()" class="text-slate-300 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
+        <button onclick="closeProductModal()" aria-label="Cerrar" class="bg-white/15 hover:bg-white/25 text-white w-8 h-8 rounded-lg flex items-center justify-center text-base font-bold shrink-0 cursor-pointer">✕</button>
       </div>
-      <div class="p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
-        <div class="sm:col-span-5 bg-slate-50 rounded-xl p-4 flex items-center justify-center border border-slate-200 h-56">
+
+      <!-- Cuerpo con desplazamiento interno para no desbordar pantallas cortas -->
+      <div class="p-3.5 sm:p-6 overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-6 items-center">
+        <div class="sm:col-span-5 bg-slate-50 rounded-xl p-2.5 sm:p-4 flex items-center justify-center border border-slate-200 h-36 sm:h-56">
           <img id="modal-img" src="" alt="Producto" class="max-h-full max-w-full object-contain" />
         </div>
-        <div class="sm:col-span-7 space-y-3.5">
-          <h3 id="modal-title" class="font-display font-black text-2xl text-brand-primary uppercase leading-tight">Nombre Producto</h3>
-          <div id="modal-stock-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-md">Disponible</div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Especificaciones</div>
-            <p id="modal-desc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+        <div class="sm:col-span-7 space-y-2.5 sm:space-y-3.5">
+          <h3 id="modal-title" class="font-display font-black text-lg sm:text-2xl text-brand-primary uppercase leading-tight">Nombre Producto</h3>
+          <div id="modal-stock-badge" class="inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 sm:py-1 rounded-md">Disponible</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 sm:p-3">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-400 mb-0.5 sm:mb-1">Especificaciones</div>
+            <p id="modal-desc" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
           </div>
-          <div class="bg-brand-surface rounded-xl p-3.5 flex items-center justify-between border border-slate-200">
+          <div class="bg-brand-surface rounded-xl p-2.5 sm:p-3.5 flex items-center justify-between border border-slate-200">
             <div>
-              <div class="text-[11px] text-slate-500 uppercase font-bold">Precio Ref. USD</div>
-              <div id="modal-price-usd" class="font-display font-black text-2xl text-brand-primary">$0.00</div>
+              <div class="text-[10px] sm:text-[11px] text-slate-500 uppercase font-bold">Precio Ref. USD</div>
+              <div id="modal-price-usd" class="font-display font-black text-xl sm:text-2xl text-brand-primary">$0.00</div>
             </div>
-            <div class="text-right border-l border-slate-300 pl-4">
-              <div class="text-[11px] text-slate-500 uppercase font-bold">Precio Bolívares</div>
-              <div id="modal-price-bs" class="font-display font-extrabold text-xl text-slate-800">Bs. 0,00</div>
+            <div class="text-right border-l border-slate-300 pl-3 sm:pl-4">
+              <div class="text-[10px] sm:text-[11px] text-slate-500 uppercase font-bold">Precio Bolívares</div>
+              <div id="modal-price-bs" class="font-display font-extrabold text-lg sm:text-xl text-slate-800">Bs. 0,00</div>
             </div>
           </div>
-          <button id="modal-add-btn" class="w-full bg-brand-accent hover:bg-brand-accentHover text-white font-bold uppercase py-3 px-4 rounded-xl text-sm transition shadow-md cursor-pointer">
-            Agregar a Cotización
-          </button>
         </div>
+      </div>
+
+      <!-- Pie fijo con botón de acción siempre accesible -->
+      <div class="bg-white border-t border-slate-200 px-3.5 sm:px-6 py-2.5 sm:py-3.5 shrink-0">
+        <button id="modal-add-btn" class="w-full bg-brand-accent hover:bg-brand-accentHover text-white font-bold uppercase py-2.5 sm:py-3 px-4 rounded-xl text-xs sm:text-sm transition shadow-md cursor-pointer">
+          Agregar a Cotización
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- DRAWER LATERAL: LISTA DE COTIZACIÓN / PEDIDO WHATSAPP -->
+  <!-- DRAWER LATERAL: LISTA DE COTIZACIÓN / PEDIDO WHATSAPP (CON 100dvh PARA MÓVILES) -->
   <div id="cart-drawer-overlay" onclick="toggleCartDrawer()" class="fixed inset-0 z-50 hidden bg-slate-950/60 transition-opacity"></div>
-  <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
-    <div class="bg-brand-primary text-white px-5 py-4 flex items-center justify-between">
+  <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-[100dvh] w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="bg-brand-primary text-white px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between shrink-0">
       <div>
-        <h3 class="font-display font-black text-xl uppercase tracking-wide flex items-center gap-2">
+        <h3 class="font-display font-black text-lg sm:text-xl uppercase tracking-wide flex items-center gap-2">
           <span>🛒 Mi Cotización</span>
         </h3>
-        <p class="text-xs text-slate-300">Atención directa: Armando Diaz</p>
+        <p class="text-[11px] sm:text-xs text-slate-300">Atención directa: Armando Diaz</p>
       </div>
-      <button onclick="toggleCartDrawer()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold transition cursor-pointer">✕</button>
+      <button onclick="toggleCartDrawer()" class="bg-white/15 hover:bg-white/25 text-white w-8 h-8 rounded-lg font-bold transition cursor-pointer">✕</button>
     </div>
 
-    <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50"></div>
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5 sm:space-y-3 bg-slate-50"></div>
 
-    <div class="bg-white border-t border-slate-200 p-4 space-y-3">
+    <div class="bg-white border-t border-slate-200 p-3 sm:p-4 space-y-2.5 shrink-0">
       <div class="space-y-2">
         <input 
           type="text" 
@@ -382,18 +390,18 @@
         />
       </div>
 
-      <div class="bg-brand-surface rounded-xl p-3 space-y-1 border border-slate-200">
-        <div class="flex justify-between items-center text-xs text-slate-500">
+      <div class="bg-brand-surface rounded-xl p-2.5 sm:p-3 space-y-1 border border-slate-200">
+        <div class="flex justify-between items-center text-[11px] sm:text-xs text-slate-500">
           <span>Tasa BCV aplicada:</span>
           <span id="cart-bcv-rate-label" class="font-bold text-slate-700">0,00 Bs.</span>
         </div>
         <div class="flex justify-between items-center pt-1 border-t border-slate-200">
-          <span class="font-bold uppercase text-xs text-slate-600">Total Divisas:</span>
-          <span id="cart-total-usd" class="font-display font-black text-2xl text-brand-primary">$0.00</span>
+          <span class="font-bold uppercase text-[11px] sm:text-xs text-slate-600">Total Divisas:</span>
+          <span id="cart-total-usd" class="font-display font-black text-xl sm:text-2xl text-brand-primary">$0.00</span>
         </div>
         <div class="flex justify-between items-center">
-          <span class="font-bold uppercase text-xs text-slate-600">Total Bolívares:</span>
-          <span id="cart-total-bs" class="font-display font-extrabold text-base text-slate-800">Bs. 0,00</span>
+          <span class="font-bold uppercase text-[11px] sm:text-xs text-slate-600">Total Bolívares:</span>
+          <span id="cart-total-bs" class="font-display font-extrabold text-sm sm:text-base text-slate-800">Bs. 0,00</span>
         </div>
       </div>
 
@@ -404,7 +412,7 @@
       <button 
         id="btn-send-whatsapp"
         onclick="sendWhatsAppOrder()" 
-        class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold uppercase py-3 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2"
+        class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold uppercase py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl text-[11px] sm:text-sm transition flex items-center justify-center gap-2"
       >
         Enviar Pedido a Armando Diaz (+584144077442)
       </button>
@@ -412,7 +420,7 @@
   </aside>
 
   <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-4 right-3 left-3 sm:left-auto sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
     // Objeto JSON centralizado del catálogo
@@ -434,7 +442,6 @@
 
     const config = {
       whatsappPhone: "584144077442",
-      // Rutas locales prioritarias y respaldo automático en GitHub
       csvSources: [
         `./Inventario.csv?v=${Date.now()}`,
         `Inventario.csv?v=${Date.now()}`,
@@ -457,7 +464,6 @@
       validateQuoteForm();
     }
 
-    // Resolución inteligente de rutas de imágenes (../img, ./img, URL externa o extensión automática)
     function resolveImageCandidates(rawFoto, sku) {
       const candidates = [];
       const cleanFoto = (rawFoto || "").trim();
@@ -467,7 +473,6 @@
         if (cleanFoto.startsWith("http://") || cleanFoto.startsWith("https://") || cleanFoto.startsWith("data:")) {
           candidates.push(cleanFoto);
         } else {
-          // Limpiar prefijos para reconstruir rutas tanto en ./img/ como en ../img/
           const fileName = cleanFoto.replace(/^(\.\.\/|\.\/)?(img\/)?/i, "");
           candidates.push(`../img/${fileName}`);
           candidates.push(`img/${fileName}`);
@@ -491,7 +496,6 @@
         );
       }
 
-      // Placeholder SVG embebido sin depender de internet
       const svgFallback = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
           <rect width="300" height="300" fill="#F1F5F9"/>
@@ -504,7 +508,6 @@
       return [...new Set(candidates)];
     }
 
-    // Manejador de respaldo progresivo para etiquetas <img>
     function handleImgFallback(imgElement) {
       const list = JSON.parse(imgElement.dataset.fallbacks || "[]");
       let idx = parseInt(imgElement.dataset.fallbackIdx || "0", 10) + 1;
@@ -732,7 +735,7 @@
         const safeCat = cat.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
         return `
-          <button onclick="selectCategory('${safeCat}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase transition flex items-center gap-1.5 cursor-pointer ${
+          <button onclick="selectCategory('${safeCat}')" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold uppercase transition flex items-center gap-1.5 cursor-pointer ${
             isActive
               ? "bg-brand-accent text-white shadow-xs"
               : "text-slate-200 hover:bg-white/10 hover:text-white"
@@ -828,7 +831,7 @@
           priceHtml = `<div class="font-display font-black text-xl text-brand-primary">Bs. ${bsVal.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`;
         } else {
           priceHtml = `
-            <div class="flex items-baseline justify-between">
+            <div class="flex items-baseline justify-between gap-1">
               <span class="font-display font-black text-2xl text-brand-primary">$${item.precioUsd.toFixed(2)}</span>
               <span class="text-xs font-bold text-slate-500">Bs. ${bsVal.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>`;
@@ -844,13 +847,13 @@
         return `
           <article class="bg-white rounded-2xl border border-slate-200 hover:border-brand-secondary hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden group">
             <!-- Cabecera Tarjeta -->
-            <div class="px-3.5 pt-3 pb-2 flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${item.codigo}</span>
+            <div class="px-3.5 pt-3 pb-2 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md truncate">${item.codigo}</span>
               ${badgeHtml}
             </div>
 
             <!-- Imagen Producto -->
-            <div onclick="openProductModal('${safeCode}')" class="relative h-48 bg-white px-4 py-2 flex items-center justify-center cursor-pointer overflow-hidden">
+            <div onclick="openProductModal('${safeCode}')" class="relative h-44 sm:h-48 bg-white px-4 py-2 flex items-center justify-center cursor-pointer overflow-hidden">
               <img 
                 src="${item.imagenPrincipal}" 
                 data-fallbacks="${fallbacksAttr}"
@@ -862,7 +865,7 @@
             </div>
 
             <!-- Cuerpo Tarjeta -->
-            <div class="p-4 pt-2 flex-1 flex flex-col border-t border-slate-100">
+            <div class="p-3.5 sm:p-4 pt-2 flex-1 flex flex-col border-t border-slate-100">
               <div class="text-[10px] font-bold uppercase tracking-wider text-brand-secondary mb-1">${item.categoria}</div>
               <h4 onclick="openProductModal('${safeCode}')" class="font-bold text-sm text-slate-900 leading-snug mb-1.5 cursor-pointer hover:text-brand-accent line-clamp-2">
                 ${item.producto}
@@ -909,23 +912,23 @@
       const addBtn = document.getElementById("modal-add-btn");
 
       if (status === "AGOTADO") {
-        badge.className = "inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-red-100 text-red-700 uppercase";
+        badge.className = "inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 sm:py-1 rounded-md bg-red-100 text-red-700 uppercase";
         badge.textContent = "Agotado";
         addBtn.disabled = true;
         addBtn.textContent = "Sin Existencia";
-        addBtn.className = "w-full bg-slate-200 text-slate-400 font-bold uppercase py-3 px-4 rounded-xl text-sm cursor-not-allowed";
+        addBtn.className = "w-full bg-slate-200 text-slate-400 font-bold uppercase py-2.5 sm:py-3 px-4 rounded-xl text-xs sm:text-sm cursor-not-allowed";
       } else if (status === "LIMITE") {
-        badge.className = "inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 uppercase";
+        badge.className = "inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 sm:py-1 rounded-md bg-amber-100 text-amber-800 uppercase";
         badge.textContent = "Límite alcanzado";
         addBtn.disabled = true;
         addBtn.textContent = "Máximo en Cotización";
-        addBtn.className = "w-full bg-amber-100 text-amber-800 font-bold uppercase py-3 px-4 rounded-xl text-sm cursor-not-allowed";
+        addBtn.className = "w-full bg-amber-100 text-amber-800 font-bold uppercase py-2.5 sm:py-3 px-4 rounded-xl text-xs sm:text-sm cursor-not-allowed";
       } else {
-        badge.className = "inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 uppercase";
+        badge.className = "inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 sm:py-1 rounded-md bg-emerald-100 text-emerald-800 uppercase";
         badge.textContent = `Disponible (${item.stock} unid.)`;
         addBtn.disabled = false;
         addBtn.textContent = "+ Agregar a Cotización";
-        addBtn.className = "w-full bg-brand-accent hover:bg-brand-accentHover text-white font-bold uppercase py-3 px-4 rounded-xl text-sm transition shadow-md cursor-pointer";
+        addBtn.className = "w-full bg-brand-accent hover:bg-brand-accentHover text-white font-bold uppercase py-2.5 sm:py-3 px-4 rounded-xl text-xs sm:text-sm transition shadow-md cursor-pointer";
         addBtn.onclick = () => { addToCart(item.codigo); closeProductModal(); };
       }
 
@@ -1014,7 +1017,7 @@
           const safeCode = prod.codigo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
           return `
-            <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3 shadow-2xs">
+            <div class="bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2.5 shadow-2xs">
               <div class="flex-1 min-w-0">
                 <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${prod.codigo}</span>
                 <div class="font-bold text-xs text-slate-900 truncate mt-1">${prod.producto}</div>
@@ -1022,7 +1025,7 @@
                   $${lineUsd.toFixed(2)} <span class="text-slate-400 font-normal">| Bs. ${lineBs.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               </div>
-              <div class="flex items-center bg-slate-100 rounded-lg border border-slate-300 text-brand-primary">
+              <div class="flex items-center bg-slate-100 rounded-lg border border-slate-300 text-brand-primary shrink-0">
                 <button onclick="updateCartQty('${safeCode}', -1)" class="w-7 h-7 font-extrabold text-brand-primary hover:bg-slate-200 rounded-l-lg cursor-pointer">−</button>
                 <span class="min-w-7 px-1 text-center text-xs font-extrabold text-brand-primary select-none">${entry.qty}</span>
                 <button onclick="updateCartQty('${safeCode}', 1)" ${reachedLimit ? "disabled" : ""} class="w-7 h-7 font-extrabold rounded-r-lg ${reachedLimit ? "text-slate-300 cursor-not-allowed" : "text-brand-primary hover:bg-slate-200 cursor-pointer"}">+</button>
@@ -1046,10 +1049,10 @@
 
       const isReady = nameVal.length > 0 && idVal.length > 0;
       if (isReady) {
-        btn.className = "w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold uppercase py-3 px-4 rounded-xl text-xs sm:text-sm transition shadow-md cursor-pointer flex items-center justify-center gap-2";
+        btn.className = "w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold uppercase py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl text-[11px] sm:text-sm transition shadow-md cursor-pointer flex items-center justify-center gap-2";
         alertBox.classList.add("hidden");
       } else {
-        btn.className = "w-full bg-slate-300 text-slate-500 font-bold uppercase py-3 px-4 rounded-xl text-xs sm:text-sm transition cursor-not-allowed flex items-center justify-center gap-2";
+        btn.className = "w-full bg-slate-300 text-slate-500 font-bold uppercase py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl text-[11px] sm:text-sm transition cursor-not-allowed flex items-center justify-center gap-2";
       }
       return isReady;
     }
@@ -1099,7 +1102,7 @@
         : type === "limit"
         ? "bg-amber-600 text-white"
         : "bg-brand-primary text-white";
-      toast.className = `toast-anim pointer-events-auto ${colors} px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2`;
+      toast.className = `toast-anim pointer-events-auto ${colors} px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2`;
       toast.innerHTML = `<span>${type === "error" ? "⚠️" : "✔"}</span><span>${message}</span>`;
       container.appendChild(toast);
       setTimeout(() => toast.remove(), 3200);
