@@ -1,4 +1,5 @@
 ﻿NUMERO;FECHA;ATENDIDO_POR;CLIENTE;CEDULA_RIF;TASA_BCV;SUBTOTAL_USD;DESCUENTO_USD;IVA_USD;TOTAL_USD;TOTAL_BS;METODOS_PAGO;ESTADO;MOTIVO_REVERSO;ITEMS
+#000010;11/12/2026, 12:24:00 a. m.;Armando Diaz;Armando Diaz;V-19755194;938,4;70;0;0;70;65688;Efectivo Divisas ($): 70;EMITIDA;;[HHBNP28201] Alicates De Punta Doblada De Gran Palanca x7 ($70.00)
 #000009;11/12/2026, 12:18:50 a. m.;Armando Diaz;Armando Diaz;V-19755194;938,4;30;0;0;30;28152;Efectivo Divisas ($): 30;EMITIDA;;[HHBNP28201] Alicates De Punta Doblada De Gran Palanca x3 ($30.00)
 #000006;9/12/2026, 9:37:58 p. m.;Armando Diaz;Armando Diaz;V-19755194;937,3539;210;0;0;210;196844,32;Efectivo Divisas ($): 210;EMITIDA;;[UCDLI20453] Taladro inalámbrico sin escobillas x7 ($210.00)
 #000005;9/12/2026, 9:29:06 p. m.;Armando Diaz;Armando Diaz;V-19755194;937,3539;90;0;0;90;84361,85;Punto de Venta / Biopago (Bs.): 84361.85 [Ref: 56465];EMITIDA;;[UCDLI20453] Taladro inalámbrico sin escobillas x3 ($90.00)
