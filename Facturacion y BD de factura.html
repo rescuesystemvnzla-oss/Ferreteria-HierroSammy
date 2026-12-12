@@ -1,0 +1,3656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facturación y BD de Facturas | Hierro Sammy, C.A</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/8ncqcdGg/Logo-White.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Barlow', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              primary: '#0B2545',
+              secondary: '#134074',
+              accent: '#FF6B00',
+              accentHover: '#E05E00',
+              surface: '#F4F6F9',
+              dark: '#08182B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Barlow', 'sans-serif';
+    }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-anim {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-ticket-area, #print-ticket-area * { visibility: visible; }
+      #print-ticket-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+        color: black;
+        padding: 16px;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- PANTALLA DE BLOQUEO / INICIO DE SESIÓN (UsuarioBD.csv) -->
+  <div id="system-lock-screen" class="fixed inset-0 z-50 bg-brand-dark/95 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-brand-dark text-white px-6 py-4 border-b-4 border-brand-accent flex items-center gap-3.5">
+        <div class="bg-white p-1.5 rounded-xl shadow-md shrink-0">
+          <img
+            src="https://i.ibb.co/9kJ1CHYC/logo-transparete.png"
+            onerror="this.src='IMG/logo.png'"
+            alt="Logo Hierro Sammy"
+            class="h-10 w-auto object-contain"
+          />
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-black text-xl tracking-tight uppercase leading-none">
+              Hierro Sammy, <span class="text-brand-accent">C.A</span>
+            </h1>
+            <span class="bg-brand-accent/20 text-brand-accent border border-brand-accent/40 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">
+              POS
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-1">
+            🔒 Sistema Bloqueado • Acceso con UsuarioBD.csv
+          </p>
+        </div>
+      </div>
+
+      <form onsubmit="handleSystemLogin(event)" class="p-6 space-y-4 text-xs">
+        <div class="bg-brand-surface border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+          <span id="users-db-status" class="text-[11px] font-bold text-slate-600">Cargando UsuarioBD.csv...</span>
+          <button type="button" onclick="syncUsersFromGithub(true)" class="bg-white hover:bg-slate-100 text-brand-primary border border-slate-300 font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer shrink-0 transition">
+            ↻ Recargar
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Usuario <span class="text-red-500">*</span></label>
+          <input
+            type="text"
+            id="login-username-input"
+            required
+            autocomplete="username"
+            placeholder="Ingresa tu usuario"
+            class="w-full bg-slate-50 border border-slate-300 focus:border-brand-primary focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none transition"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Clave <span class="text-red-500">*</span></label>
+          <input
+            type="password"
+            id="login-password-input"
+            required
+            autocomplete="current-password"
+            placeholder="Ingresa tu clave"
+            class="w-full bg-slate-50 border border-slate-300 focus:border-brand-primary focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:outline-none transition"
+          />
+        </div>
+
+        <p id="login-error-msg" class="hidden text-red-600 font-bold text-xs bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="openGithubConfigModal()" class="text-brand-secondary hover:text-brand-primary font-bold underline cursor-pointer">
+            Configurar GitHub
+          </button>
+          <button type="submit" class="bg-brand-accent hover:bg-brand-accentHover text-white font-display font-black uppercase px-6 py-2.5 rounded-xl text-sm shadow-md transition cursor-pointer">
+            🔓 Ingresar al Sistema
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIOR CORPORATIVA Y CONTROL DE TASA BCV -->
+  <header class="bg-brand-dark text-white border-b-4 border-brand-accent sticky top-0 z-40 shadow-xl no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-4">
+
+      <!-- Identidad -->
+      <div class="flex items-center justify-between w-full lg:w-auto">
+        <div class="flex items-center gap-3">
+          <div class="bg-white p-1.5 rounded-xl shadow-md">
+            <img
+              src="https://i.ibb.co/9kJ1CHYC/logo-transparete.png"
+              onerror="this.src='IMG/logo.png'"
+              alt="Logo Hierro Sammy"
+              class="h-10 w-auto object-contain"
+            />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-display font-black text-2xl tracking-tight uppercase leading-none">
+                Hierro Sammy, <span class="text-brand-accent">C.A</span>
+              </h1>
+              <span class="bg-brand-accent/20 text-brand-accent border border-brand-accent/40 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">
+                Facturación POS
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5">
+              Facturación, Clientes y BD • RIF: J-50055307-2 • Valencia, Carabobo
+            </p>
+          </div>
+        </div>
+
+        <button onclick="lockSystem()" class="lg:hidden bg-red-600/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+          🔒 Salir
+        </button>
+      </div>
+
+      <!-- Control Global de Tasa BCV -->
+      <div class="w-full lg:w-auto bg-brand-primary border border-white/15 rounded-2xl p-2 px-3.5 flex flex-wrap items-center justify-between sm:justify-center gap-2.5 shadow-inner">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Tasa BCV:</span>
+          <strong id="display-bcv-rate" class="text-white font-display font-black text-base">918,77 Bs.</strong>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button
+            onclick="openRateModal()"
+            class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold text-[11px] uppercase px-3 py-1.5 rounded-xl transition shadow-xs cursor-pointer"
+          >
+            ✎ Ajustar
+          </button>
+          <a
+            href="https://www.bcv.org.ve/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Consultar tasa oficial en el Banco Central de Venezuela"
+            class="bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-300/30 font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition flex items-center gap-1"
+          >
+            <span>BCV</span>
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Usuario Activo y Control de Sesión -->
+      <div class="hidden lg:flex items-center gap-2.5">
+        <div class="bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs flex items-center gap-2">
+          <span class="text-slate-300">👤 Cajero:</span>
+          <strong id="display-cashier-name" class="uppercase text-amber-300 font-extrabold">NO ASIGNADO</strong>
+        </div>
+
+        <button
+          onclick="lockSystem()"
+          class="bg-red-600/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer"
+        >
+          🔒 Bloquear
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA DE FLUJO DE DATOS (GITHUB + RESPALDO PC + NAVEGACIÓN DE MÓDULOS) -->
+  <section class="max-w-7xl w-full mx-auto px-4 pt-5 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Estado de Sincronización -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-lg shrink-0">
+            🧾
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-primary">Estado del Sistema:</span>
+              <span id="invoice-counter-badge" class="text-xs font-mono font-extrabold bg-brand-accent/10 text-brand-accent border border-brand-accent/30 px-2.5 py-0.5 rounded-full">
+                Próxima Factura: #000001
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Repositorio: <strong>rescuesystemvnzla-oss/Ferreteria-HierroSammy</strong> • Sincronización automática CSV y respaldo local en PC.
+            </p>
+          </div>
+        </div>
+
+        <!-- Botones GitHub & Respaldo Local PC -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            onclick="openGithubConfigModal()"
+            id="github-status-badge"
+            class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>☁️ GitHub CSV: Config</span>
+          </button>
+
+          <button
+            onclick="openLocalBackupModal()"
+            id="local-backup-badge"
+            class="bg-brand-primary hover:bg-brand-secondary text-white font-extrabold text-xs px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+            title="Vincular carpeta o archivo en la PC para respaldo automático"
+          >
+            <span>💾 Respaldo PC: Sin vincular</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación entre Módulos -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            onclick="switchTab('billing')"
+            id="tab-btn-billing"
+            class="bg-brand-accent text-white font-display font-black uppercase px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition cursor-pointer"
+          >
+            🧾 Facturar
+          </button>
+          <button
+            onclick="switchTab('invoices')"
+            id="tab-btn-invoices"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-display font-extrabold uppercase px-4 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer"
+          >
+            📚 Facturas Emitidas (<span id="invoices-count-badge">0</span>)
+          </button>
+          <button
+            onclick="switchTab('clients')"
+            id="tab-btn-clients"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-display font-extrabold uppercase px-4 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer"
+          >
+            👥 Clientes (<span id="clients-count-badge">0</span>)
+          </button>
+        </div>
+
+        <button
+          onclick="openReversalAuthModal()"
+          id="tab-btn-reversals"
+          class="bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-display font-extrabold uppercase px-4 py-2 rounded-xl text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>🔒 Reversos / Devoluciones</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================== -->
+    <!-- MÓDULO 1: FACTURACIÓN                      -->
+    <!-- ========================================== -->
+    <section id="module-billing" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- COLUMNA IZQUIERDA (7 cols): CLIENTE + BUSCADOR DE PRODUCTOS + LISTA -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- BLOQUE A: BUSCADOR DE CLIENTE -->
+        <div class="bg-white rounded-2xl shadow-2xs border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-display font-black text-lg uppercase text-brand-primary flex items-center gap-2">
+              <span class="w-2 h-5 bg-brand-accent rounded-xs inline-block"></span>
+              1. Datos del Cliente
+            </h2>
+            <span id="client-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+              Sin cliente seleccionado
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 relative">
+            <div class="flex-1 relative">
+              <input
+                type="text"
+                id="client-search-input"
+                oninput="handleClientSearch()"
+                onfocus="handleClientSearch()"
+                placeholder="Buscar cliente por Cédula / RIF o Nombre..."
+                autocomplete="off"
+                class="w-full bg-slate-50 border border-slate-300 focus:border-brand-primary focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none transition"
+              />
+              <div id="client-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border-2 border-brand-primary rounded-xl shadow-2xl z-30 max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+
+            <button
+              type="button"
+              id="btn-open-register-client"
+              onclick="openRegisterClientModal()"
+              disabled
+              class="bg-slate-200 text-slate-400 cursor-not-allowed font-display font-extrabold uppercase px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shrink-0"
+            >
+              <span>+ Registrar Cliente</span>
+            </button>
+          </div>
+
+          <div id="selected-client-card" class="hidden mt-3.5 bg-brand-primary text-white rounded-xl p-3.5 border-l-4 border-emerald-400 flex items-center justify-between gap-3">
+            <div class="space-y-0.5 text-xs">
+              <div class="font-display font-black text-base uppercase text-white" id="sel-client-name">NOMBRE CLIENTE</div>
+              <div class="text-slate-300 flex flex-wrap gap-x-4 gap-y-1">
+                <span>🪪 <strong id="sel-client-doc" class="text-amber-300">V-00000000</strong></span>
+                <span>📞 <span id="sel-client-phone">0414-0000000</span></span>
+                <span>📍 <span id="sel-client-address">Dirección</span></span>
+              </div>
+            </div>
+            <button type="button" onclick="clearSelectedClient()" class="bg-white/15 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shrink-0">
+              Cambiar
+            </button>
+          </div>
+        </div>
+
+        <!-- BLOQUE B: BUSCADOR DE PRODUCTOS Y TABLA -->
+        <div class="bg-white rounded-2xl shadow-2xs border border-slate-200 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="font-display font-black text-lg uppercase text-brand-primary flex items-center gap-2">
+              <span class="w-2 h-5 bg-brand-accent rounded-xs inline-block"></span>
+              2. Agregar Productos a Facturar
+            </h2>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="syncInventoryFromGithub(true)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-3 py-1.5 rounded-xl text-[11px] transition cursor-pointer" title="Sincronizar stock actualizado desde Inventario.csv">
+                ↻ Sincronizar Stock
+              </button>
+              <span class="text-[11px] text-slate-500 font-semibold hidden sm:inline">Presiona <kbd class="bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded font-mono text-slate-800">Enter</kbd></span>
+            </div>
+          </div>
+
+          <div class="relative mb-4">
+            <div class="flex items-center">
+              <input
+                type="text"
+                id="product-search-input"
+                oninput="handleProductSearch()"
+                onkeydown="handleProductKeydown(event)"
+                placeholder="Escribe Código SKU o Nombre del producto y presiona ENTER..."
+                autocomplete="off"
+                class="w-full bg-slate-50 border border-slate-300 focus:border-brand-primary focus:bg-white rounded-xl pl-3.5 pr-28 py-2.5 text-sm font-medium focus:outline-none transition"
+              />
+              <button
+                type="button"
+                onclick="addFirstMatchingProduct()"
+                class="absolute right-1.5 bg-brand-accent hover:bg-brand-accentHover text-white font-display font-extrabold uppercase text-xs px-3.5 py-1.5 rounded-lg transition cursor-pointer shadow-xs"
+              >
+                + Agregar
+              </button>
+            </div>
+            <div id="product-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border-2 border-brand-primary rounded-xl shadow-2xl z-30 max-h-64 overflow-y-auto divide-y divide-slate-100"></div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-brand-primary text-white text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-2.5 font-bold">Código</th>
+                  <th class="py-3 px-2.5 font-bold">Nombre</th>
+                  <th class="py-3 px-2 text-center w-24 font-bold">Cant.</th>
+                  <th class="py-3 px-2.5 text-right font-bold">Precio BCV</th>
+                  <th class="py-3 px-2.5 text-right font-bold">Precio $</th>
+                  <th class="py-3 px-2 text-center w-12 font-bold">Quitar</th>
+                </tr>
+              </thead>
+              <tbody id="invoice-items-tbody" class="divide-y divide-slate-200 text-xs">
+                <tr>
+                  <td colspan="6" class="py-8 text-center text-slate-400 font-medium">
+                    No hay productos agregados en esta factura. Busca por código o nombre arriba.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA (5 cols): DESCUENTO, IVA, TOTALES + MÉTODOS DE PAGO -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="bg-white rounded-2xl shadow-2xs border border-slate-200 p-4 sm:p-5 sticky top-24">
+          <h2 class="font-display font-black text-lg uppercase text-brand-primary flex items-center gap-2 mb-3">
+            <span class="w-2 h-5 bg-brand-accent rounded-xs inline-block"></span>
+            3. Descuento, IVA y Métodos de Pago
+          </h2>
+
+          <!-- OPCIONES DE DESCUENTO E IVA VENEZUELA -->
+          <div class="bg-brand-surface border border-slate-200 rounded-xl p-3.5 mb-4 space-y-3 text-xs">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                  <input type="checkbox" id="discount-toggle" onchange="toggleDiscountBox()" class="rounded border-slate-300 text-brand-primary focus:ring-brand-primary" />
+                  <span>🏷️ Aplicar Descuento de Factura (Opcional)</span>
+                </label>
+              </div>
+              <div id="discount-controls" class="hidden grid grid-cols-12 gap-2 pt-1">
+                <select id="discount-type" onchange="recalculateTotals()" class="col-span-5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 font-bold text-slate-800 focus:border-brand-primary focus:outline-none">
+                  <option value="PERCENT">Porcentaje (%)</option>
+                  <option value="USD">Monto ($)</option>
+                </select>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  id="discount-value"
+                  oninput="recalculateTotals()"
+                  placeholder="Ej: 10 o 5.00"
+                  class="col-span-7 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 font-bold text-slate-900 focus:border-brand-primary focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="border-t border-slate-200 pt-2.5 flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                <input type="checkbox" id="iva-toggle" onchange="recalculateTotals()" class="rounded border-slate-300 text-brand-primary focus:ring-brand-primary" />
+                <span>🇻🇪 IVA Venezuela (Opcional)</span>
+              </label>
+              <div class="flex items-center gap-1">
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  id="iva-rate-input"
+                  value="16"
+                  oninput="recalculateTotals()"
+                  class="w-16 text-right bg-white border border-slate-300 rounded-xl px-2 py-1 font-bold text-slate-900 focus:border-brand-primary focus:outline-none"
+                />
+                <span class="font-bold text-slate-600">%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESUMEN FINANCIERO -->
+          <div class="bg-brand-dark text-white rounded-2xl p-4 mb-4 border border-slate-700 space-y-1.5 shadow-inner">
+            <div class="flex justify-between items-center text-xs text-slate-300">
+              <span>Atendido por:</span>
+              <strong id="summary-cashier-name" class="text-amber-300 uppercase">NO ASIGNADO</strong>
+            </div>
+            <div class="flex justify-between items-center text-xs text-slate-300">
+              <span>Artículos en lista:</span>
+              <strong id="summary-items-count" class="text-white">0 unid.</strong>
+            </div>
+            <div class="flex justify-between items-center text-xs text-slate-300">
+              <span>Tasa BCV aplicada:</span>
+              <strong id="summary-bcv-rate" class="text-slate-200">918,77 Bs./$</strong>
+            </div>
+            <div class="flex justify-between items-center text-xs text-slate-200 pt-1.5 border-t border-white/10">
+              <span>Subtotal:</span>
+              <strong id="summary-subtotal-usd">$0.00</strong>
+            </div>
+            <div id="summary-discount-row" class="hidden justify-between items-center text-xs text-amber-300 font-semibold">
+              <span id="summary-discount-label">Descuento:</span>
+              <strong id="summary-discount-usd">-$0.00</strong>
+            </div>
+            <div id="summary-iva-row" class="hidden justify-between items-center text-xs text-sky-300 font-semibold">
+              <span id="summary-iva-label">IVA (16%):</span>
+              <strong id="summary-iva-usd">+$0.00</strong>
+            </div>
+            <div class="border-t border-white/15 pt-2 flex justify-between items-baseline">
+              <span class="font-display font-bold uppercase text-sm text-slate-200">Total Divisas ($):</span>
+              <span id="summary-total-usd" class="font-display font-black text-3xl text-emerald-400">$0.00</span>
+            </div>
+            <div class="flex justify-between items-baseline">
+              <span class="font-display font-bold uppercase text-xs text-slate-300">Total Bolívares (BCV):</span>
+              <span id="summary-total-bs" class="font-display font-extrabold text-xl text-white">Bs. 0,00</span>
+            </div>
+          </div>
+
+          <div class="space-y-3 mb-4">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold uppercase text-slate-700">Método(s) de Pago Utilizado(s):</label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-secondary cursor-pointer">
+                <input type="checkbox" id="mixed-payment-toggle" onchange="toggleMixedPayment()" class="rounded border-slate-300 text-brand-primary focus:ring-brand-primary" />
+                <span>Pago Mixto (2 métodos)</span>
+              </label>
+            </div>
+
+            <div class="bg-brand-surface p-3 rounded-xl border border-slate-200 space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Método Principal *</label>
+                  <select id="payment-method-1" onchange="updatePaymentCalculations()" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:border-brand-primary focus:outline-none">
+                    <option value="Pago Móvil (Bs.)">📲 Pago Móvil (Bs.)</option>
+                    <option value="Punto de Venta / Biopago (Bs.)">💳 Punto de Venta / Débito (Bs.)</option>
+                    <option value="Efectivo Divisas ($)">💵 Efectivo Divisas ($)</option>
+                    <option value="Efectivo Bolívares (Bs.)">💴 Efectivo Bolívares (Bs.)</option>
+                    <option value="Transferencia Bancaria (Bs.)">🏦 Transferencia Bancaria (Bs.)</option>
+                    <option value="Zelle ($)">⚡ Zelle ($)</option>
+                    <option value="Binance Pay / USDT">🪙 Binance Pay / USDT</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1" id="payment-amount-1-label">Monto Recibido</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    id="payment-amount-1"
+                    oninput="updatePaymentCalculations()"
+                    placeholder="0.00"
+                    class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900 focus:border-brand-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <input
+                  type="text"
+                  id="payment-ref-1"
+                  placeholder="Nro. de Referencia / Últimos 4 dígitos / Banco (Opcional)"
+                  class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs focus:border-brand-primary focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div id="mixed-payment-box" class="hidden bg-brand-surface p-3 rounded-xl border border-brand-primary/30 space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-brand-primary uppercase mb-1">Segundo Método</label>
+                  <select id="payment-method-2" onchange="updatePaymentCalculations()" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:border-brand-primary focus:outline-none">
+                    <option value="Pago Móvil (Bs.)">📲 Pago Móvil (Bs.)</option>
+                    <option value="Efectivo Bolívares (Bs.)">💴 Efectivo Bolívares (Bs.)</option>
+                    <option value="Punto de Venta / Biopago (Bs.)">💳 Punto de Venta / Débito (Bs.)</option>
+                    <option value="Efectivo Divisas ($)">💵 Efectivo Divisas ($)</option>
+                    <option value="Transferencia Bancaria (Bs.)">🏦 Transferencia Bancaria (Bs.)</option>
+                    <option value="Zelle ($)">⚡ Zelle ($)</option>
+                    <option value="Binance Pay / USDT">🪙 Binance Pay / USDT</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-brand-primary uppercase mb-1" id="payment-amount-2-label">Monto Complemento</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    id="payment-amount-2"
+                    oninput="updatePaymentCalculations()"
+                    placeholder="0.00"
+                    class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900 focus:border-brand-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <input
+                  type="text"
+                  id="payment-ref-2"
+                  placeholder="Referencia del segundo pago (Opcional)"
+                  class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs focus:border-brand-primary focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div id="payment-balance-box" class="bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-600">Estado del Pago:</span>
+              <span id="payment-balance-status" class="text-slate-800">Pendiente por cubrir</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2.5">
+            <button
+              type="button"
+              onclick="resetCurrentInvoice()"
+              class="col-span-4 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-display font-extrabold uppercase py-3 px-3 rounded-xl text-xs transition cursor-pointer"
+            >
+              Limpiar
+            </button>
+            <button
+              type="button"
+              onclick="emitInvoice()"
+              class="col-span-8 bg-emerald-600 hover:bg-emerald-500 text-white font-display font-black uppercase py-3 px-4 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>✔ Emitir Factura</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MÓDULO 2: BASE DE DATOS DE FACTURAS EMITIDAS -->
+    <!-- ========================================== -->
+    <section id="module-invoices" class="hidden space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase text-slate-400">Facturas Activas</div>
+            <div id="db-stat-active-count" class="font-display font-black text-3xl text-brand-primary mt-1">0</div>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center text-xl">🧾</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase text-slate-400">Total Facturado (USD)</div>
+            <div id="db-stat-total-usd" class="font-display font-black text-2xl sm:text-3xl text-emerald-600 mt-1">$0.00</div>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">💵</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase text-slate-400">Total Facturado (Bs.)</div>
+            <div id="db-stat-total-bs" class="font-display font-black text-xl sm:text-2xl text-brand-secondary mt-1">Bs. 0,00</div>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-orange-50 text-brand-accent flex items-center justify-center text-xl">💰</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase text-slate-400">Facturas Reversadas</div>
+            <div id="db-stat-reversed-count" class="font-display font-black text-3xl text-red-600 mt-1">0</div>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-xl">⚠️</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-2xs border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="font-display font-black text-xl uppercase text-brand-primary">Base de Datos de Facturas Emitidas (facturas.csv)</h2>
+            <p id="invoices-sync-caption" class="text-xs text-slate-500">Sincronizado con GitHub: rescuesystemvnzla-oss/Ferreteria-HierroSammy → facturas.csv</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="syncInvoicesFromGithub(true)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">
+              ↻ Recargar GitHub
+            </button>
+            <button type="button" onclick="exportInvoicesCsv()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold uppercase px-3.5 py-2 rounded-xl text-xs transition shadow-xs cursor-pointer">
+              ↓ Exportar CSV
+            </button>
+            <button type="button" onclick="openLocalBackupModal()" class="bg-brand-accent hover:bg-brand-accentHover text-white font-display font-extrabold uppercase px-3.5 py-2 rounded-xl text-xs transition shadow-xs cursor-pointer">
+              💾 Respaldo Local PC
+            </button>
+            <button type="button" onclick="exportInvoicesJson()" class="bg-brand-primary hover:bg-brand-secondary text-white font-display font-extrabold uppercase px-3.5 py-2 rounded-xl text-xs transition shadow-xs cursor-pointer">
+              ↓ Respaldo JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-6">
+            <input
+              type="text"
+              id="db-invoice-search"
+              oninput="renderInvoicesDatabase()"
+              placeholder="Buscar por Nro. de factura (#000001), Atendido por, Cédula/RIF o Cliente..."
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-medium focus:border-brand-primary focus:bg-white focus:outline-none"
+            />
+          </div>
+          <div class="md:col-span-3">
+            <select id="db-invoice-status-filter" onchange="renderInvoicesDatabase()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-brand-primary focus:outline-none">
+              <option value="ALL">Estado: Todas</option>
+              <option value="EMITIDA">Solo Emitidas</option>
+              <option value="REVERSADA">Solo Reversadas</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <select id="db-invoice-method-filter" onchange="renderInvoicesDatabase()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-brand-primary focus:outline-none">
+              <option value="ALL">Método de Pago: Todos</option>
+              <option value="Pago Móvil">Pago Móvil</option>
+              <option value="Punto de Venta">Punto de Venta</option>
+              <option value="Efectivo Divisas">Efectivo Divisas ($)</option>
+              <option value="Efectivo Bolívares">Efectivo Bolívares (Bs.)</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Zelle">Zelle</option>
+              <option value="Binance">Binance / USDT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-brand-primary text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-3 font-bold">Factura</th>
+                <th class="py-3 px-3 font-bold">Fecha / Hora</th>
+                <th class="py-3 px-3 font-bold">Atendido por</th>
+                <th class="py-3 px-3 font-bold">Cliente / RIF</th>
+                <th class="py-3 px-3 font-bold">Método de Pago</th>
+                <th class="py-3 px-3 text-right font-bold">Total USD</th>
+                <th class="py-3 px-3 text-right font-bold">Total Bs.</th>
+                <th class="py-3 px-3 text-center font-bold">Estado</th>
+                <th class="py-3 px-3 text-center font-bold">Comprobante</th>
+              </tr>
+            </thead>
+            <tbody id="db-invoices-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MÓDULO 3: DIRECTORIO DE CLIENTES           -->
+    <!-- ========================================== -->
+    <section id="module-clients" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-2xs border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-display font-black text-xl uppercase text-brand-primary">Directorio de Clientes (clientes.csv)</h2>
+            <p id="clients-sync-caption" class="text-xs text-slate-500">Sincronizado con GitHub: rescuesystemvnzla-oss/Ferreteria-HierroSammy → clientes.csv</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="syncClientsFromGithub(true)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">
+              ↻ Recargar GitHub
+            </button>
+            <button type="button" onclick="openGithubConfigModal()" class="bg-brand-primary hover:bg-brand-secondary text-white font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">
+              🔑 Token GitHub
+            </button>
+            <button type="button" onclick="openRegisterClientModal()" class="bg-brand-accent hover:bg-brand-accentHover text-white font-display font-extrabold uppercase px-4 py-2 rounded-xl text-xs transition shadow-sm cursor-pointer">
+              + Nuevo Cliente
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-brand-primary text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-3 font-bold">Cédula / RIF</th>
+                <th class="py-3 px-3 font-bold">Nombre / Empresa</th>
+                <th class="py-3 px-3 font-bold">Teléfono</th>
+                <th class="py-3 px-3 font-bold">Dirección Corta</th>
+                <th class="py-3 px-3 text-center font-bold">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="clients-directory-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MÓDULO 4: DEVOLUCIÓN / REVERSO DE FACTURAS -->
+    <!-- ========================================== -->
+    <section id="module-reversals" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-2xs border-2 border-red-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200">
+          <div>
+            <div class="inline-flex items-center gap-1.5 bg-red-100 text-red-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase mb-1">
+              <span>🔓 Sesión de Supervisor Autorizada</span>
+            </div>
+            <h2 class="font-display font-black text-xl uppercase text-brand-primary">Reverso / Devolución de Facturas</h2>
+            <p class="text-xs text-slate-500">Al reversar una factura, su estado cambia a REVERSADA en facturas.csv y los productos regresan al stock.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openChangePinModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">
+              🔑 Cambiar Clave
+            </button>
+            <button onclick="lockReversalModule()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">
+              🔒 Bloquear Módulo
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <input
+            type="text"
+            id="invoice-history-search"
+            oninput="renderInvoiceHistory()"
+            placeholder="Buscar factura por Nro. (#000001), Atendido por, Cédula/RIF o Nombre del cliente..."
+            class="w-full sm:w-96 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-medium focus:border-brand-primary focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-brand-primary text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-3 font-bold">Nro. Factura</th>
+                <th class="py-3 px-3 font-bold">Fecha y Hora</th>
+                <th class="py-3 px-3 font-bold">Atendido por</th>
+                <th class="py-3 px-3 font-bold">Cliente</th>
+                <th class="py-3 px-3 text-right font-bold">Total $</th>
+                <th class="py-3 px-3 text-right font-bold">Total Bs.</th>
+                <th class="py-3 px-3 text-center font-bold">Estado</th>
+                <th class="py-3 px-3 text-center font-bold">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-history-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: REGISTRO / EDICIÓN DE CLIENTE -->
+  <div id="register-client-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-brand-primary text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="client-modal-title" class="font-display font-black text-lg uppercase">Registro de Nuevo Cliente</h3>
+        <button type="button" onclick="closeRegisterClientModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveClient(event)" class="p-5 space-y-3.5 text-xs">
+        <input type="hidden" id="edit-client-id" />
+        <p class="text-slate-600">Se guardará localmente y se reescribirá en <strong>clientes.csv</strong> en GitHub si tienes configurado el token.</p>
+        <div>
+          <label class="block font-extrabold uppercase text-slate-600 mb-1">Nombre / Empresa <span class="text-red-500">*</span></label>
+          <input type="text" id="reg-client-name" required placeholder="Ej: Construcciones El Roble C.A. / Juan Pérez" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold focus:border-brand-primary focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-extrabold uppercase text-slate-600 mb-1">Cédula / RIF <span class="text-red-500">*</span></label>
+          <input type="text" id="reg-client-doc" required placeholder="Ej: V-18456789 o J-40123456-7" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-mono uppercase font-bold focus:border-brand-primary focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-extrabold uppercase text-slate-600 mb-1">Teléfono <span class="text-red-500">*</span></label>
+          <input type="tel" id="reg-client-phone" required placeholder="Ej: 0414-4077442" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-medium focus:border-brand-primary focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-extrabold uppercase text-slate-600 mb-1">Dirección Corta <span class="text-red-500">*</span></label>
+          <input type="text" id="reg-client-address" required placeholder="Ej: Urb. La Isabelica, Sector 4, Valencia" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-medium focus:border-brand-primary focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeRegisterClientModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl cursor-pointer">Cancelar</button>
+          <button type="submit" id="btn-save-client-submit" class="bg-brand-accent hover:bg-brand-accentHover text-white font-display font-extrabold uppercase px-5 py-2.5 rounded-xl shadow cursor-pointer">
+            Registrar y Facturar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RESPALDO LOCAL EN LA PC -->
+  <div id="local-backup-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-brand-dark text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-display font-black text-base uppercase">💾 Respaldo Local en la PC</h3>
+        <button type="button" onclick="closeLocalBackupModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="bg-brand-surface border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-extrabold uppercase text-brand-primary">Estado del Respaldo en Disco Duro:</div>
+          <div id="local-backup-status-detail" class="text-slate-600 font-medium">
+            No has vinculado una carpeta o archivo en tu PC todavía.
+          </div>
+          <div id="local-backup-last-saved" class="text-[11px] text-slate-500"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="font-extrabold uppercase text-slate-700">Opción 1: Carpeta Automática en tu PC (Recomendado)</div>
+          <p class="text-slate-600 leading-relaxed">
+            Selecciona una carpeta de tu computadora (por ejemplo <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">METADATO\INVENTARIO</code>). Cada vez que emitas o reverses una factura, o registres/edites un cliente, se grabará directo en disco:
+            <strong>facturas.csv</strong>, <strong>clientes.csv</strong>, <strong>Inventario.csv</strong> y <strong>Respaldo_Completo_HierroSammy.json</strong>.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="linkPcBackupDirectory()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold uppercase px-4 py-2.5 rounded-xl shadow cursor-pointer">
+              📁 Vincular Carpeta de la PC
+            </button>
+            <button type="button" onclick="linkPcBackupSingleFile()" class="bg-brand-primary hover:bg-brand-secondary text-white font-display font-extrabold uppercase px-4 py-2.5 rounded-xl shadow cursor-pointer">
+              📄 Vincular Archivo Único (.json)
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3 space-y-2">
+          <div class="font-extrabold uppercase text-slate-700">Opción 2: Grabado Manual / Restaurar desde PC</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveLocalPcBackupNow(true)" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+              💾 Grabar Respaldo Ahora en PC
+            </button>
+            <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-3.5 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5">
+              <span>📂 Restaurar desde archivo PC</span>
+              <input type="file" accept=".json" onchange="restoreFromPcBackupFile(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+          <button type="button" onclick="unlinkPcBackup()" class="text-red-600 hover:underline font-bold cursor-pointer">
+            Desvincular carpeta/archivo
+          </button>
+          <button type="button" onclick="closeLocalBackupModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN GITHUB -->
+  <div id="github-config-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-brand-dark text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-black text-lg uppercase">Sincronización GitHub CSV</h3>
+          <p class="text-[11px] text-slate-400">Conexión oficial con Ferreteria-HierroSammy</p>
+        </div>
+        <button type="button" onclick="closeGithubConfigModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveGithubConfig(event)" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-extrabold uppercase text-slate-600 mb-1">Usuario / Org</label>
+            <input type="text" id="gh-owner" required class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block font-extrabold uppercase text-slate-600 mb-1">Repositorio</label>
+            <input type="text" id="gh-repo" required class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs font-bold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-extrabold uppercase text-slate-600 mb-1">CSV Usuarios</label>
+            <input type="text" id="gh-users-path" required class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block font-extrabold uppercase text-slate-600 mb-1">Rama (Branch)</label>
+            <input type="text" id="gh-branch" placeholder="main" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs font-bold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-extrabold uppercase text-slate-600 mb-1">CSV Inventario</label>
+            <input type="text" id="gh-inventory-path" required class="w-full border border-slate-300 rounded-xl px-2.5 py-2 font-mono text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block font-extrabold uppercase text-slate-600 mb-1">CSV Clientes</label>
+            <input type="text" id="gh-clients-path" required class="w-full border border-slate-300 rounded-xl px-2.5 py-2 font-mono text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block font-extrabold uppercase text-slate-600 mb-1">CSV Facturas</label>
+            <input type="text" id="gh-invoices-path" required class="w-full border border-slate-300 rounded-xl px-2.5 py-2 font-mono text-xs font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-extrabold uppercase text-slate-600 mb-1">Personal Access Token (PAT)</label>
+          <input type="password" id="gh-token" placeholder="ghp_... o github_pat_..." class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs focus:outline-none focus:border-brand-primary" />
+          <p class="text-[11px] text-slate-500 mt-1">Se guarda localmente en <code>localStorage</code>. Lee <strong>UsuarioBD.csv</strong> y sincroniza <strong>Inventario.csv</strong>, <strong>clientes.csv</strong> y <strong>facturas.csv</strong>.</p>
+        </div>
+        <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+          <button type="button" onclick="clearGithubToken()" class="text-red-600 hover:underline font-bold cursor-pointer">Borrar Token</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeGithubConfigModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl cursor-pointer">Cancelar</button>
+            <button type="submit" class="bg-brand-primary hover:bg-brand-secondary text-white font-bold px-4 py-2 rounded-xl cursor-pointer">Guardar y Sincronizar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CLAVE DE SEGURIDAD PARA REVERSO -->
+  <div id="reversal-auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-brand-dark text-white px-5 py-4 flex items-center justify-between border-b-2 border-red-500">
+        <h3 class="font-display font-black text-base uppercase text-red-400">🔒 Acceso Restringido — Devoluciones</h3>
+        <button type="button" onclick="closeReversalAuthModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="verifyReversalPin(event)" class="p-5 space-y-3.5 text-xs">
+        <p class="text-slate-600">Ingresa la clave de autorización para acceder al módulo de devoluciones y reverso de facturas.</p>
+        <div>
+          <label class="block font-extrabold uppercase text-slate-600 mb-1">Clave de Supervisor <span class="text-red-500">*</span></label>
+          <input type="password" id="reversal-pin-input" required placeholder="••••" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-center text-lg font-mono tracking-widest font-bold focus:border-brand-primary focus:outline-none" />
+          <p class="text-[11px] text-slate-400 mt-1 text-center">Clave inicial por defecto: <strong>1234</strong></p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeReversalAuthModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl cursor-pointer">Cancelar</button>
+          <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-display font-extrabold uppercase px-5 py-2 rounded-xl cursor-pointer">Ingresar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR REVERSO -->
+  <div id="confirm-reversal-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-brand-dark text-white px-5 py-4 flex items-center justify-between border-b-2 border-red-500">
+        <h3 class="font-display font-black text-base uppercase text-red-400">Confirmar Reverso de Factura</h3>
+        <button type="button" onclick="closeConfirmReversalModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="executeInvoiceReversal(event)" class="p-5 space-y-3.5 text-xs">
+        <input type="hidden" id="reversal-target-id" />
+        <p id="reversal-target-summary" class="text-slate-700 font-medium text-sm"></p>
+        <div>
+          <label class="block font-extrabold uppercase text-slate-600 mb-1">Motivo de la Devolución / Reverso <span class="text-red-500">*</span></label>
+          <textarea id="reversal-reason-input" rows="2" required placeholder="Ej: Producto defectuoso, cambio de medida por el cliente..." class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:border-brand-primary focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeConfirmReversalModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl cursor-pointer">Cancelar</button>
+          <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-display font-extrabold uppercase px-4 py-2 rounded-xl cursor-pointer">Reversar y Devolver Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CAMBIAR CLAVE SUPERVISOR -->
+  <div id="change-pin-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-brand-primary text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-display font-black text-base uppercase">Actualizar Clave de Supervisor</h3>
+        <button type="button" onclick="closeChangePinModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveNewPin(event)" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-extrabold uppercase text-slate-600 mb-1">Nueva Clave (mínimo 4 caracteres) <span class="text-red-500">*</span></label>
+          <input type="password" id="new-pin-input" minlength="4" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-center font-mono text-base font-bold focus:border-brand-primary focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeChangePinModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl cursor-pointer">Cancelar</button>
+          <button type="submit" class="bg-brand-primary hover:bg-brand-secondary text-white font-bold px-4 py-2 rounded-xl cursor-pointer">Guardar Clave</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AJUSTAR TASA BCV -->
+  <div id="rate-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-brand-primary text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-display font-black text-base uppercase">Tasa de Cambio BCV</h3>
+        <button type="button" onclick="closeRateModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveManualRate(event)" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-extrabold uppercase text-slate-600 mb-1">Tasa BCV (Bs. por 1 USD) <span class="text-red-500">*</span></label>
+          <input type="number" step="0.01" min="0.01" id="manual-rate-input" required class="w-full border-2 border-brand-accent rounded-xl px-3 py-2 text-lg font-display font-black text-brand-dark focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeRateModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl cursor-pointer">Cancelar</button>
+          <button type="submit" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold px-4 py-2 rounded-xl cursor-pointer">Aplicar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COMPROBANTE DE FACTURA EMITIDA -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="bg-brand-primary text-white px-5 py-3.5 flex items-center justify-between no-print">
+        <h3 id="receipt-modal-title" class="font-display font-black text-base uppercase">Comprobante de Venta</h3>
+        <button type="button" onclick="closeReceiptModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="print-ticket-area" class="p-6 overflow-y-auto text-xs space-y-4 font-sans"></div>
+      <div class="bg-brand-surface px-5 py-3 border-t border-slate-200 flex justify-end gap-2 no-print">
+        <button type="button" onclick="closeReceiptModal()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Cerrar</button>
+        <button type="button" onclick="printInvoiceReceipt()" class="bg-brand-accent hover:bg-brand-accentHover text-white font-display font-extrabold uppercase px-5 py-2 rounded-xl text-xs shadow cursor-pointer">
+          🖨 Imprimir / Guardar PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <script>
+    const KEYS = {
+      PRODUCTS: "ferrepro_products",
+      CONFIG: "ferrepro_config",
+      CLIENTS: "hierrosammy_clients",
+      INVOICES: "hierrosammy_invoices",
+      USERS: "hierrosammy_users",
+      PIN: "hierrosammy_supervisor_pin",
+      GITHUB: "hierrosammy_github_clients_cfg",
+      CASHIER: "hierrosammy_cashier"
+    };
+
+    const DEFAULT_GITHUB = {
+      owner: "rescuesystemvnzla-oss",
+      repo: "Ferreteria-HierroSammy",
+      usersPath: "UsuarioBD.csv",
+      inventoryPath: "Inventario.csv",
+      clientsPath: "clientes.csv",
+      invoicesPath: "facturas.csv",
+      branch: "main",
+      token: "",
+      inventorySha: "",
+      clientsSha: "",
+      invoicesSha: ""
+    };
+
+    const BASE_TITLE = document.title;
+    let products = [];
+    let clients = [];
+    let invoices = [];
+    let systemUsers = [];
+    let currentItems = [];
+    let selectedClient = null;
+    let activeCashier = "";
+    let isSystemUnlocked = false;
+    let bcvRate = 918.77;
+    let isReversalUnlocked = false;
+    let activeReceiptInvoice = null;
+    let githubCfg = { ...DEFAULT_GITHUB };
+
+    function parseUsersCsv(csvText) {
+      const cleanText = String(csvText || "").replace(/^\uFEFF/, "");
+      const lines = cleanText.split(/\r?\n/).filter(l => l.trim() !== "");
+      if (lines.length === 0) return [];
+
+      const firstLine = lines[0];
+      const semiCount = (firstLine.match(/;/g) || []).length;
+      const commaCount = (firstLine.match(/,/g) || []).length;
+      const delim = semiCount >= commaCount ? ";" : ",";
+
+      const headers = parseCsvLine(firstLine, delim).map(h =>
+        h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
+      );
+
+      const hasHeader = headers.some(h =>
+        ["usuario", "user", "login", "clave", "password", "pass", "contrasena", "nombre", "name", "cajero"].includes(h)
+      );
+
+      const idx = (names, fallback) => {
+        for (const n of names) {
+          const i = headers.indexOf(n);
+          if (i !== -1) return i;
+        }
+        return fallback;
+      };
+
+      const userCol = hasHeader ? idx(["usuario", "user", "login", "username", "codigo"], 0) : 0;
+      const passCol = hasHeader ? idx(["clave", "password", "pass", "contrasena", "pin"], 1) : 1;
+      const nameCol = hasHeader ? idx(["nombre", "name", "nombre_completo", "cajero", "empleado"], 2) : 2;
+      const startRow = hasHeader ? 1 : 0;
+
+      const parsed = [];
+      for (let i = startRow; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i], delim);
+        const username = (cols[userCol] || "").trim();
+        const password = (cols[passCol] || "").trim();
+        const name = (cols[nameCol] || "").trim() || username;
+        if (!username && !password) continue;
+
+        parsed.push({
+          username,
+          password,
+          name
+        });
+      }
+      return parsed;
+    }
+
+    async function syncUsersFromGithub(notify = false) {
+      const filePath = githubCfg.usersPath || "UsuarioBD.csv";
+      const statusEl = document.getElementById("users-db-status");
+      try {
+        const meta = await fetchGithubFileMeta(filePath);
+        const csvContent = base64DecodeUtf8(meta.content || "");
+        const parsed = parseUsersCsv(csvContent);
+        if (parsed.length > 0) {
+          systemUsers = parsed;
+          localStorage.setItem(KEYS.USERS, JSON.stringify(systemUsers));
+        }
+        if (statusEl) {
+          statusEl.textContent = `✔ ${filePath}: ${systemUsers.length} usuario(s) cargado(s)`;
+          statusEl.className = "text-[11px] font-bold text-emerald-700";
+        }
+        if (notify) showToast(`Usuarios cargados desde ${filePath}.`);
+      } catch (err) {
+        try {
+          const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(githubCfg.owner)}/${encodeURIComponent(githubCfg.repo)}/${encodeURIComponent(githubCfg.branch || "main")}/${filePath.split("/").map(encodeURIComponent).join("/")}?t=${Date.now()}`;
+          const rRes = await fetch(rawUrl, { cache: "no-store" });
+          if (rRes.ok) {
+            const csvText = await rRes.text();
+            const parsed = parseUsersCsv(csvText);
+            if (parsed.length > 0) {
+              systemUsers = parsed;
+              localStorage.setItem(KEYS.USERS, JSON.stringify(systemUsers));
+            }
+            if (statusEl) {
+              statusEl.textContent = `✔ ${filePath}: ${systemUsers.length} usuario(s) cargado(s)`;
+              statusEl.className = "text-[11px] font-bold text-emerald-700";
+            }
+            if (notify) showToast(`Usuarios cargados desde ${filePath}.`);
+            return;
+          }
+        } catch (_) {}
+
+        if (systemUsers.length === 0) {
+          systemUsers = [{ username: "admin", password: "1234", name: "Administrador Hierro Sammy" }];
+        }
+        if (statusEl) {
+          statusEl.textContent = `⚠ Sin conexión a ${filePath} (${systemUsers.length} local)`;
+          statusEl.className = "text-[11px] font-bold text-amber-700";
+        }
+        if (notify) showToast(`No se pudo leer ${filePath}: ${err.message}`, "error");
+      }
+    }
+
+    function applyLockScreenState() {
+      const lockEl = document.getElementById("system-lock-screen");
+      if (!lockEl) return;
+      lockEl.classList.toggle("hidden", isSystemUnlocked);
+      if (!isSystemUnlocked) {
+        const errEl = document.getElementById("login-error-msg");
+        if (errEl) errEl.classList.add("hidden");
+        setTimeout(() => {
+          const uInput = document.getElementById("login-username-input");
+          if (uInput) uInput.focus();
+        }, 80);
+      }
+    }
+
+    function handleSystemLogin(event) {
+      event.preventDefault();
+      const userInput = document.getElementById("login-username-input").value.trim().toLowerCase();
+      const passInput = document.getElementById("login-password-input").value;
+      const errEl = document.getElementById("login-error-msg");
+
+      const matched = systemUsers.find(u =>
+        String(u.username || "").trim().toLowerCase() === userInput &&
+        String(u.password || "") === passInput
+      );
+
+      if (!matched) {
+        errEl.textContent = "Usuario o clave incorrectos según UsuarioBD.csv.";
+        errEl.classList.remove("hidden");
+        document.getElementById("login-password-input").value = "";
+        document.getElementById("login-password-input").focus();
+        return;
+      }
+
+      activeCashier = String(matched.name || matched.username || "").trim();
+      localStorage.setItem(KEYS.CASHIER, activeCashier);
+      isSystemUnlocked = true;
+      updateCashierUI();
+      applyLockScreenState();
+      document.getElementById("login-password-input").value = "";
+      showToast(`Bienvenido, ${activeCashier}`);
+    }
+
+    function lockSystem() {
+      isSystemUnlocked = false;
+      isReversalUnlocked = false;
+      document.getElementById("login-password-input").value = "";
+      applyLockScreenState();
+      showToast("Sistema bloqueado.");
+    }
+
+    function updateCashierUI() {
+      const displayLabel = activeCashier || "NO ASIGNADO";
+      const topEl = document.getElementById("display-cashier-name");
+      const sumEl = document.getElementById("summary-cashier-name");
+      if (topEl) topEl.textContent = displayLabel;
+      if (sumEl) sumEl.textContent = displayLabel;
+    }
+
+    function loadGithubConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.GITHUB) || "{}");
+        const sharedToken = (saved.token || localStorage.getItem("ferrepro_github_token") || localStorage.getItem("hierro_sammy_github_cfg") || "").trim();
+        let resolvedToken = sharedToken;
+        if (resolvedToken.startsWith("{")) {
+          try {
+            resolvedToken = JSON.parse(resolvedToken).token || "";
+          } catch (_) {
+            resolvedToken = "";
+          }
+        }
+        githubCfg = {
+          owner: (saved.owner || DEFAULT_GITHUB.owner).trim(),
+          repo: (saved.repo || DEFAULT_GITHUB.repo).trim(),
+          usersPath: (saved.usersPath || DEFAULT_GITHUB.usersPath).trim().replace(/^\/+/, ""),
+          inventoryPath: (saved.inventoryPath || DEFAULT_GITHUB.inventoryPath).trim().replace(/^\/+/, ""),
+          clientsPath: (saved.clientsPath || saved.path || DEFAULT_GITHUB.clientsPath).trim().replace(/^\/+/, ""),
+          invoicesPath: (saved.invoicesPath || DEFAULT_GITHUB.invoicesPath).trim().replace(/^\/+/, ""),
+          branch: (saved.branch || DEFAULT_GITHUB.branch || "main").trim(),
+          token: resolvedToken,
+          inventorySha: (saved.inventorySha || "").trim(),
+          clientsSha: (saved.clientsSha || saved.sha || "").trim(),
+          invoicesSha: (saved.invoicesSha || "").trim()
+        };
+      } catch (e) {
+        githubCfg = { ...DEFAULT_GITHUB };
+      }
+    }
+
+    function persistGithubConfig() {
+      localStorage.setItem(KEYS.GITHUB, JSON.stringify(githubCfg));
+      updateGithubBadge();
+    }
+
+    function updateGithubBadge() {
+      const badge = document.getElementById("github-status-badge");
+      if (!badge) return;
+      if (githubCfg.token) {
+        badge.innerHTML = `<span>☁️ GitHub CSV: Lectura/Escritura</span>`;
+        badge.className = "bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs";
+      } else {
+        badge.innerHTML = `<span>☁️ GitHub CSV: Solo Lectura</span>`;
+        badge.className = "bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer";
+      }
+    }
+
+    function openGithubConfigModal() {
+      document.getElementById("gh-owner").value = githubCfg.owner;
+      document.getElementById("gh-repo").value = githubCfg.repo;
+      document.getElementById("gh-users-path").value = githubCfg.usersPath;
+      document.getElementById("gh-inventory-path").value = githubCfg.inventoryPath;
+      document.getElementById("gh-clients-path").value = githubCfg.clientsPath;
+      document.getElementById("gh-invoices-path").value = githubCfg.invoicesPath;
+      document.getElementById("gh-branch").value = githubCfg.branch || "main";
+      document.getElementById("gh-token").value = githubCfg.token;
+      document.getElementById("github-config-modal").classList.remove("hidden");
+    }
+
+    function closeGithubConfigModal() {
+      document.getElementById("github-config-modal").classList.add("hidden");
+    }
+
+    function clearGithubToken() {
+      githubCfg.token = "";
+      document.getElementById("gh-token").value = "";
+      persistGithubConfig();
+      showToast("Token eliminado de este navegador.");
+    }
+
+    async function saveGithubConfig(event) {
+      event.preventDefault();
+      githubCfg.owner = document.getElementById("gh-owner").value.trim() || DEFAULT_GITHUB.owner;
+      githubCfg.repo = document.getElementById("gh-repo").value.trim() || DEFAULT_GITHUB.repo;
+      githubCfg.usersPath = document.getElementById("gh-users-path").value.trim().replace(/^\/+/, "") || "UsuarioBD.csv";
+      githubCfg.inventoryPath = document.getElementById("gh-inventory-path").value.trim().replace(/^\/+/, "") || "Inventario.csv";
+      githubCfg.clientsPath = document.getElementById("gh-clients-path").value.trim().replace(/^\/+/, "") || "clientes.csv";
+      githubCfg.invoicesPath = document.getElementById("gh-invoices-path").value.trim().replace(/^\/+/, "") || "facturas.csv";
+      githubCfg.branch = document.getElementById("gh-branch").value.trim() || "main";
+      githubCfg.token = document.getElementById("gh-token").value.trim();
+      persistGithubConfig();
+      closeGithubConfigModal();
+      await Promise.all([
+        syncUsersFromGithub(true),
+        syncInventoryFromGithub(true),
+        syncClientsFromGithub(true),
+        syncInvoicesFromGithub(true)
+      ]);
+    }
+
+    function parseCsvLine(line, delim) {
+      const cells = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delim && !inQuotes) {
+          cells.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      cells.push(cur.trim());
+      return cells;
+    }
+
+    function parseNumberFlexible(raw, fallback = 0) {
+      if (raw === undefined || raw === null || String(raw).trim() === "") return fallback;
+      const cleaned = String(raw).replace(/[^0-9,.-]/g, "").replace(",", ".");
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? fallback : n;
+    }
+
+    function parseClientsCsv(csvText) {
+      const cleanText = String(csvText || "").replace(/^\uFEFF/, "");
+      const lines = cleanText.split(/\r?\n/).filter(l => l.trim() !== "");
+      if (lines.length === 0) return [];
+
+      const firstLine = lines[0];
+      const semiCount = (firstLine.match(/;/g) || []).length;
+      const commaCount = (firstLine.match(/,/g) || []).length;
+      const delim = semiCount >= commaCount ? ";" : ",";
+
+      const headers = parseCsvLine(firstLine, delim).map(h =>
+        h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
+      );
+
+      const hasHeader = headers.some(h =>
+        ["nombre", "name", "cliente", "doc", "cedula", "rif", "identificacion", "telefono", "phone", "direccion", "address"].includes(h)
+      );
+
+      const idx = (names, fallback) => {
+        for (const n of names) {
+          const i = headers.indexOf(n);
+          if (i !== -1) return i;
+        }
+        return fallback;
+      };
+
+      const idCol = idx(["id", "codigo"], -1);
+      const nameCol = hasHeader ? idx(["nombre", "name", "cliente", "razon social", "empresa"], 1) : 1;
+      const docCol = hasHeader ? idx(["doc", "cedula", "rif", "cedula_rif", "cedularif", "identificacion", "ci"], 2) : 2;
+      const phoneCol = hasHeader ? idx(["telefono", "phone", "celular", "tel"], 3) : 3;
+      const addrCol = hasHeader ? idx(["direccion", "address", "ubicacion", "direccion corta"], 4) : 4;
+
+      const startRow = hasHeader ? 1 : 0;
+      const parsed = [];
+
+      for (let i = startRow; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i], delim);
+        const name = (cols[nameCol] || "").trim();
+        const doc = (cols[docCol] || "").trim().toUpperCase();
+        if (!name && !doc) continue;
+
+        const rawId = idCol >= 0 ? (cols[idCol] || "").trim() : "";
+        parsed.push({
+          id: rawId || `CLI-${i}-${doc || Date.now()}`,
+          name: name || "SIN NOMBRE",
+          doc: doc || "V-00000000",
+          phone: (cols[phoneCol] || "").trim(),
+          address: (cols[addrCol] || "").trim()
+        });
+      }
+      return parsed;
+    }
+
+    function serializeClientsToCsv(list) {
+      const sep = ";";
+      const header = ["id", "nombre", "doc", "telefono", "direccion"].join(sep);
+      const rows = (list || []).map(c =>
+        [c.id || "", c.name || "", c.doc || "", c.phone || "", c.address || ""]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`)
+          .join(sep)
+      );
+      return "\uFEFF" + [header, ...rows].join("\n") + "\n";
+    }
+
+    function parsePaymentsField(rawPay) {
+      if (!rawPay) return [{ method: "Efectivo Divisas ($)", amount: 0, ref: "" }];
+      const parts = String(rawPay).split(" | ").filter(Boolean);
+      const parsed = parts.map(part => {
+        const refMatch = part.match(/\[Ref:\s*(.*?)\]\s*$/);
+        const ref = refMatch ? refMatch[1].trim() : "";
+        const withoutRef = part.replace(/\[Ref:\s*.*?\]\s*$/, "").trim();
+        const colonIdx = withoutRef.lastIndexOf(":");
+        if (colonIdx !== -1) {
+          const method = withoutRef.slice(0, colonIdx).trim();
+          const amount = parseNumberFlexible(withoutRef.slice(colonIdx + 1), 0);
+          return { method, amount, ref };
+        }
+        return { method: withoutRef || "Pago", amount: 0, ref };
+      });
+      return parsed.length > 0 ? parsed : [{ method: "Efectivo Divisas ($)", amount: 0, ref: "" }];
+    }
+
+    function parseItemsField(rawItems, rate) {
+      if (!rawItems) return [];
+      const text = String(rawItems).trim();
+      if (text.startsWith("[")) {
+        try {
+          const arr = JSON.parse(text);
+          if (Array.isArray(arr)) {
+            return arr.map(i => ({
+              codigo: String(i.codigo || i.sku || "").toUpperCase(),
+              nombre: String(i.nombre || i.producto || ""),
+              qty: Math.max(1, parseInt(i.qty || i.cantidad || 1, 10) || 1),
+              precioUsd: parseNumberFlexible(i.precioUsd ?? i.precio ?? 0, 0),
+              precioBcvUnit: parseNumberFlexible(i.precioBcvUnit ?? ((i.precioUsd || 0) * rate), 0)
+            }));
+          }
+        } catch (_) {}
+      }
+      return text.split(" | ").filter(Boolean).map(entry => {
+        const m = entry.match(/^\[(.*?)\]\s*(.*?)\s*x(\d+)\s*\(\$([0-9.,]+)\)$/i);
+        if (m) {
+          const qty = parseInt(m[3], 10) || 1;
+          const lineUsd = parseNumberFlexible(m[4], 0);
+          const unitUsd = qty > 0 ? Number((lineUsd / qty).toFixed(4)) : lineUsd;
+          return {
+            codigo: m[1].trim().toUpperCase(),
+            nombre: m[2].trim(),
+            qty,
+            precioUsd: unitUsd,
+            precioBcvUnit: Number((unitUsd * rate).toFixed(2))
+          };
+        }
+        return {
+          codigo: "ITEM",
+          nombre: entry,
+          qty: 1,
+          precioUsd: 0,
+          precioBcvUnit: 0
+        };
+      });
+    }
+
+    function parseInvoicesCsv(csvText) {
+      const cleanText = String(csvText || "").replace(/^\uFEFF/, "");
+      const lines = cleanText.split(/\r?\n/).filter(l => l.trim() !== "");
+      if (lines.length === 0) return [];
+
+      const firstLine = lines[0];
+      const semiCount = (firstLine.match(/;/g) || []).length;
+      const commaCount = (firstLine.match(/,/g) || []).length;
+      const delim = semiCount >= commaCount ? ";" : ",";
+
+      const headers = parseCsvLine(firstLine, delim).map(h =>
+        h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
+      );
+
+      const hasHeader = headers.some(h =>
+        ["numero", "number", "factura", "cliente", "client", "total_usd", "totalusd", "estado", "status", "atendido_por", "cajero"].includes(h)
+      );
+
+      const idx = (names, fallback) => {
+        for (const n of names) {
+          const i = headers.indexOf(n);
+          if (i !== -1) return i;
+        }
+        return fallback;
+      };
+
+      const numCol = hasHeader ? idx(["numero", "number", "nro_factura", "factura"], 0) : 0;
+      const dateCol = hasHeader ? idx(["fecha", "date", "fecha_hora"], 1) : 1;
+      const cashierCol = hasHeader ? idx(["atendido_por", "cajero", "usuario", "cashier"], -1) : -1;
+      const clientCol = hasHeader ? idx(["cliente", "client", "nombre"], 2) : 2;
+      const docCol = hasHeader ? idx(["cedula_rif", "doc", "cedula", "rif"], 3) : 3;
+      const rateCol = hasHeader ? idx(["tasa_bcv", "bcv_rate", "tasa"], 4) : 4;
+      const subCol = hasHeader ? idx(["subtotal_usd", "subtotal"], -1) : -1;
+      const discCol = hasHeader ? idx(["descuento_usd", "descuento"], -1) : -1;
+      const ivaCol = hasHeader ? idx(["iva_usd", "iva"], -1) : -1;
+      const usdCol = hasHeader ? idx(["total_usd", "totalusd", "total $", "total"], 5) : 5;
+      const bsCol = hasHeader ? idx(["total_bs", "totalbs", "total bs"], 6) : 6;
+      const payCol = hasHeader ? idx(["metodos_pago", "pagos", "metodo_pago"], 7) : 7;
+      const statusCol = hasHeader ? idx(["estado", "status"], 8) : 8;
+      const reasonCol = hasHeader ? idx(["motivo_reverso", "motivo", "reversal_reason"], 9) : 9;
+      const itemsCol = hasHeader ? idx(["items", "productos", "detalle"], 10) : 10;
+
+      const startRow = hasHeader ? 1 : 0;
+      const parsed = [];
+
+      for (let i = startRow; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i], delim);
+        const number = (cols[numCol] || "").trim();
+        if (!number) continue;
+
+        const rate = parseNumberFlexible(rateCol >= 0 ? cols[rateCol] : bcvRate, bcvRate) || bcvRate;
+        const totalUsd = parseNumberFlexible(usdCol >= 0 ? cols[usdCol] : 0, 0);
+        const totalBs = parseNumberFlexible(bsCol >= 0 ? cols[bsCol] : totalUsd * rate, totalUsd * rate);
+        const subtotalUsd = subCol >= 0 ? parseNumberFlexible(cols[subCol], totalUsd) : totalUsd;
+        const discountUsd = discCol >= 0 ? parseNumberFlexible(cols[discCol], 0) : 0;
+        const ivaUsd = ivaCol >= 0 ? parseNumberFlexible(cols[ivaCol], 0) : 0;
+        const statusRaw = (statusCol >= 0 ? cols[statusCol] : "EMITIDA").trim().toUpperCase();
+        const status = statusRaw.includes("REV") || statusRaw.includes("ANUL") ? "REVERSADA" : "EMITIDA";
+        const items = parseItemsField(itemsCol >= 0 ? cols[itemsCol] : "", rate);
+
+        parsed.push({
+          id: `INV-${number}-${i}`,
+          number: number.startsWith("#") ? number : `#${number}`,
+          date: (dateCol >= 0 ? cols[dateCol] : "") || new Date().toLocaleString("es-VE"),
+          cashier: (cashierCol >= 0 ? cols[cashierCol] : "") || "NO REGISTRADO",
+          client: {
+            name: (clientCol >= 0 ? cols[clientCol] : "") || "CLIENTE GENERAL",
+            doc: (docCol >= 0 ? cols[docCol] : "") || "V-00000000",
+            phone: "",
+            address: ""
+          },
+          items,
+          bcvRate: rate,
+          subtotalUsd,
+          discountEnabled: discountUsd > 0,
+          discountType: "USD",
+          discountPercentDisplay: 0,
+          discountUsd,
+          taxableBaseUsd: Math.max(0, subtotalUsd - discountUsd),
+          ivaEnabled: ivaUsd > 0,
+          ivaRate: ivaUsd > 0 ? 16 : 0,
+          ivaUsd,
+          totalUsd,
+          totalBs,
+          payments: parsePaymentsField(payCol >= 0 ? cols[payCol] : ""),
+          status,
+          reversalReason: reasonCol >= 0 ? (cols[reasonCol] || "").trim() : ""
+        });
+      }
+
+      return parsed;
+    }
+
+    function serializeInvoicesToCsv(list) {
+      const sep = ";";
+      const header = [
+        "NUMERO",
+        "FECHA",
+        "ATENDIDO_POR",
+        "CLIENTE",
+        "CEDULA_RIF",
+        "TASA_BCV",
+        "SUBTOTAL_USD",
+        "DESCUENTO_USD",
+        "IVA_USD",
+        "TOTAL_USD",
+        "TOTAL_BS",
+        "METODOS_PAGO",
+        "ESTADO",
+        "MOTIVO_REVERSO",
+        "ITEMS"
+      ].join(sep);
+
+      const rows = (list || []).map(inv => {
+        const payStr = (inv.payments || []).map(p => `${p.method}: ${p.amount}${p.ref ? ` [Ref: ${p.ref}]` : ''}`).join(" | ");
+        const itemsStr = (inv.items || []).map(i => `[${i.codigo}] ${i.nombre} x${i.qty} ($${(i.precioUsd * i.qty).toFixed(2)})`).join(" | ");
+        return [
+          inv.number,
+          inv.date,
+          inv.cashier || activeCashier || "NO REGISTRADO",
+          inv.client?.name || "",
+          inv.client?.doc || "",
+          String(inv.bcvRate ?? bcvRate).replace(".", ","),
+          String(inv.subtotalUsd ?? inv.totalUsd ?? 0).replace(".", ","),
+          String(inv.discountUsd ?? 0).replace(".", ","),
+          String(inv.ivaUsd ?? 0).replace(".", ","),
+          String(inv.totalUsd ?? 0).replace(".", ","),
+          String(inv.totalBs ?? 0).replace(".", ","),
+          payStr,
+          inv.status || "EMITIDA",
+          inv.reversalReason || "",
+          itemsStr
+        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(sep);
+      });
+
+      return "\uFEFF" + [header, ...rows].join("\n") + "\n";
+    }
+
+    function base64EncodeUtf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64DecodeUtf8(b64) {
+      const bin = atob(String(b64 || "").replace(/\s+/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function fetchGithubFileMeta(filePath) {
+      const encPath = String(filePath || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+      const branchQuery = githubCfg.branch ? `?ref=${encodeURIComponent(githubCfg.branch)}` : "";
+      const url = `https://api.github.com/repos/${encodeURIComponent(githubCfg.owner)}/${encodeURIComponent(githubCfg.repo)}/contents/${encPath}${branchQuery}`;
+      const headers = { Accept: "application/vnd.github+json" };
+      if (githubCfg.token) headers.Authorization = `Bearer ${githubCfg.token}`;
+
+      const res = await fetch(`${url}${branchQuery ? "&" : "?"}t=${Date.now()}`, {
+        headers,
+        cache: "no-store"
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.message || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    async function writeGithubCsvFile(filePath, shaKey, csvContent, commitMessage) {
+      if (!githubCfg.token) {
+        showToast(`Guardado localmente. Configura tu Token de GitHub para reescribir ${filePath}.`, "error");
+        return false;
+      }
+      try {
+        let sha = "";
+        try {
+          const currentMeta = await fetchGithubFileMeta(filePath);
+          sha = currentMeta.sha || "";
+          githubCfg[shaKey] = sha;
+          persistGithubConfig();
+        } catch (_) {
+          sha = githubCfg[shaKey] || "";
+        }
+
+        const encPath = String(filePath || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(githubCfg.owner)}/${encodeURIComponent(githubCfg.repo)}/contents/${encPath}`;
+
+        const body = {
+          message: commitMessage || `Actualizar ${filePath}`,
+          content: base64EncodeUtf8(csvContent)
+        };
+        if (sha) body.sha = sha;
+        if (githubCfg.branch) body.branch = githubCfg.branch;
+
+        const res = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${githubCfg.token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        if (data?.content?.sha) {
+          githubCfg[shaKey] = data.content.sha;
+          persistGithubConfig();
+        }
+        showToast(`${filePath} actualizado en GitHub.`);
+        return true;
+      } catch (err) {
+        console.error(`Error escribiendo ${filePath} en GitHub:`, err);
+        showToast(`Error al reescribir ${filePath} en GitHub: ${err.message}`, "error");
+        return false;
+      }
+    }
+
+    async function syncClientsFromGithub(notify = false) {
+      const filePath = githubCfg.clientsPath || "clientes.csv";
+      try {
+        const meta = await fetchGithubFileMeta(filePath);
+        if (meta.sha) {
+          githubCfg.clientsSha = meta.sha;
+          persistGithubConfig();
+        }
+        const csvContent = base64DecodeUtf8(meta.content || "");
+        clients = parseClientsCsv(csvContent);
+        localStorage.setItem(KEYS.CLIENTS, JSON.stringify(clients));
+        updateGlobalUI();
+        if (!document.getElementById("module-clients").classList.contains("hidden")) {
+          renderClientsDirectory();
+        }
+        const cap = document.getElementById("clients-sync-caption");
+        if (cap) cap.textContent = `Sincronizado con GitHub: ${githubCfg.owner}/${githubCfg.repo} → ${filePath} (${clients.length} clientes)`;
+        if (notify) showToast(`Cargados ${clients.length} clientes desde ${filePath}.`);
+      } catch (err) {
+        try {
+          const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(githubCfg.owner)}/${encodeURIComponent(githubCfg.repo)}/${encodeURIComponent(githubCfg.branch || "main")}/${filePath.split("/").map(encodeURIComponent).join("/")}?t=${Date.now()}`;
+          const rRes = await fetch(rawUrl, { cache: "no-store" });
+          if (rRes.ok) {
+            const csvText = await rRes.text();
+            clients = parseClientsCsv(csvText);
+            localStorage.setItem(KEYS.CLIENTS, JSON.stringify(clients));
+            updateGlobalUI();
+            if (!document.getElementById("module-clients").classList.contains("hidden")) {
+              renderClientsDirectory();
+            }
+            if (notify) showToast(`Lectura de ${filePath} completada.`);
+            return;
+          }
+        } catch (_) {}
+        if (notify) showToast(`No se pudo leer ${filePath} en GitHub: ${err.message}`, "error");
+      }
+    }
+
+    async function syncInvoicesFromGithub(notify = false) {
+      const filePath = githubCfg.invoicesPath;
+      try {
+        const meta = await fetchGithubFileMeta(filePath);
+        if (meta.sha) {
+          githubCfg.invoicesSha = meta.sha;
+          persistGithubConfig();
+        }
+        const csvContent = base64DecodeUtf8(meta.content || "");
+        invoices = parseInvoicesCsv(csvContent);
+        localStorage.setItem(KEYS.INVOICES, JSON.stringify(invoices));
+        updateGlobalUI();
+        if (!document.getElementById("module-invoices").classList.contains("hidden")) {
+          renderInvoicesDatabase();
+        }
+        if (!document.getElementById("module-reversals").classList.contains("hidden")) {
+          renderInvoiceHistory();
+        }
+        const cap = document.getElementById("invoices-sync-caption");
+        if (cap) cap.textContent = `Sincronizado con GitHub: ${githubCfg.owner}/${githubCfg.repo} → ${filePath} (${invoices.length} facturas)`;
+        if (notify) showToast(`Cargadas ${invoices.length} facturas desde ${filePath}.`);
+      } catch (err) {
+        try {
+          const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(githubCfg.owner)}/${encodeURIComponent(githubCfg.repo)}/${encodeURIComponent(githubCfg.branch || "main")}/${filePath.split("/").map(encodeURIComponent).join("/")}?t=${Date.now()}`;
+          const rRes = await fetch(rawUrl, { cache: "no-store" });
+          if (rRes.ok) {
+            const csvText = await rRes.text();
+            invoices = parseInvoicesCsv(csvText);
+            localStorage.setItem(KEYS.INVOICES, JSON.stringify(invoices));
+            updateGlobalUI();
+            if (!document.getElementById("module-invoices").classList.contains("hidden")) {
+              renderInvoicesDatabase();
+            }
+            if (!document.getElementById("module-reversals").classList.contains("hidden")) {
+              renderInvoiceHistory();
+            }
+            if (notify) showToast(`Lectura de ${filePath} completada.`);
+            return;
+          }
+        } catch (_) {}
+        if (notify) showToast(`No se pudo leer ${filePath} en GitHub: ${err.message}`, "error");
+      }
+    }
+
+    function parseCsvRfc4180(text, delimiter) {
+      const rows = [];
+      let currentRow = [];
+      let currentField = "";
+      let inQuotes = false;
+      const cleanText = String(text || "").replace(/^\uFEFF/, "");
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const char = cleanText[i];
+        const nextChar = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (char === '"') {
+            if (nextChar === '"') {
+              currentField += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            currentField += char;
+          }
+        } else {
+          if (char === '"') {
+            inQuotes = true;
+          } else if (char === delimiter) {
+            currentRow.push(currentField);
+            currentField = "";
+          } else if (char === "\r" && nextChar === "\n") {
+            currentRow.push(currentField);
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = "";
+            i++;
+          } else if (char === "\n" || char === "\r") {
+            currentRow.push(currentField);
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = "";
+          } else {
+            currentField += char;
+          }
+        }
+      }
+
+      if (currentField.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentField);
+        rows.push(currentRow);
+      }
+
+      return rows.filter(row => row.some(cell => cell.trim() !== ""));
+    }
+
+    function escapeCsvField(value, delimiter = ";") {
+      const str = value === null || value === undefined ? "" : String(value);
+      if (str.includes('"') || str.includes("\n") || str.includes("\r") || str.includes(delimiter)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function formatCsvDecimal(num) {
+      const n = Number(num || 0);
+      const rounded = Math.round(n * 100) / 100;
+      return String(rounded).replace(".", ",");
+    }
+
+    function parseInventoryCsv(csvText) {
+      const cleanText = String(csvText || "").replace(/^\uFEFF/, "");
+      const firstLine = cleanText.split(/\r?\n/)[0] || "";
+      const delim = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ";" : ",";
+      const rows = parseCsvRfc4180(cleanText, delim);
+      if (rows.length < 2) return [];
+
+      const normalizeHeader = (h) =>
+        String(h || "")
+          .trim()
+          .toUpperCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+
+      const headers = rows[0].map(normalizeHeader);
+      const findCol = (names, fallback) => {
+        const idx = headers.findIndex(h => names.includes(h));
+        return idx !== -1 ? idx : fallback;
+      };
+
+      const idxSku = findCol(["CODIGO SKU", "CODIGO", "SKU"], 0);
+      const idxNombre = findCol(["NOMBRE DEL PRODUCTO", "PRODUCTO", "NOMBRE"], 1);
+      const idxCat = findCol(["CATEGORIA"], 2);
+      const idxDesc = findCol(["DESCRIPCION", "ESPECIFICACIONES"], 3);
+      const idxStock = findCol(["STOCK", "CANTIDAD"], 4);
+      const idxUsd = findCol(["PRECIO DOLAR", "PRECIO DOLARES", "PRECIO USD"], 5);
+      const idxBcv = findCol(["PRECIO BCV", "PRECIO BS"], 6);
+      const idxFoto = findCol(["FOTO", "IMAGEN", "URL"], 7);
+      const idxTasa = findCol(["TASA DE CAMBIO", "TASA", "TASA BCV"], 8);
+
+      const parsed = [];
+      for (let i = 1; i < rows.length; i++) {
+        const cols = rows[i];
+        const sku = (cols[idxSku] || "").trim().toUpperCase();
+        const nombre = (cols[idxNombre] || "").trim();
+        if (!sku && !nombre) continue;
+
+        const rowRate = parseNumberFlexible(cols[idxTasa], bcvRate) || bcvRate;
+        const usd = parseNumberFlexible(cols[idxUsd], 0);
+        const bcv = parseNumberFlexible(cols[idxBcv], Number((usd * rowRate).toFixed(2)));
+
+        parsed.push({
+          codigo: sku,
+          nombre: nombre,
+          categoria: (cols[idxCat] || "General").trim(),
+          descripcion: (cols[idxDesc] || "").replace(/\r\n/g, "\n").trim(),
+          stock: Math.max(0, parseInt(cols[idxStock], 10) || 0),
+          precioUsd: usd,
+          precioBcv: bcv,
+          foto: (cols[idxFoto] || "").trim(),
+          tasaCambio: rowRate
+        });
+      }
+      return parsed;
+    }
+
+    function serializeInventoryToCsv(list) {
+      const sep = ";";
+      const header = [
+        "CODIGO SKU",
+        "NOMBRE DEL PRODUCTO",
+        "CATEGORIA",
+        "DESCRIPCION",
+        "STOCK",
+        "PRECIO DOLAR",
+        "PRECIO BCV",
+        "FOTO",
+        "TASA DE CAMBIO"
+      ].join(sep);
+
+      const currentRate = Number(bcvRate) || 918.77;
+      const rows = (list || []).map(p => {
+        const usd = Number(p.precioUsd || 0);
+        const tasa = Number(p.tasaCambio || currentRate);
+        const bcv = Number((usd * tasa).toFixed(2));
+        return [
+          escapeCsvField((p.codigo || "").toUpperCase(), sep),
+          escapeCsvField(p.nombre || "", sep),
+          escapeCsvField(p.categoria || "General", sep),
+          escapeCsvField(p.descripcion || "", sep),
+          escapeCsvField(Math.max(0, parseInt(p.stock, 10) || 0), sep),
+          escapeCsvField(formatCsvDecimal(usd), sep),
+          escapeCsvField(formatCsvDecimal(bcv), sep),
+          escapeCsvField(p.foto || "", sep),
+          escapeCsvField(formatCsvDecimal(tasa), sep)
+        ].join(sep);
+      });
+
+      return "\uFEFF" + [header, ...rows].join("\n");
+    }
+
+    async function syncInventoryFromGithub(notify = false) {
+      const filePath = githubCfg.inventoryPath || "Inventario.csv";
+      try {
+        const meta = await fetchGithubFileMeta(filePath);
+        if (meta.sha) {
+          githubCfg.inventorySha = meta.sha;
+          persistGithubConfig();
+        }
+        const csvContent = base64DecodeUtf8(meta.content || "");
+        const parsed = parseInventoryCsv(csvContent);
+        if (parsed.length > 0) {
+          products = parsed;
+          saveProductsState();
+          if (notify) showToast(`Inventario sincronizado desde ${filePath} (${products.length} productos).`);
+          return true;
+        }
+      } catch (err) {
+        try {
+          const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(githubCfg.owner)}/${encodeURIComponent(githubCfg.repo)}/${encodeURIComponent(githubCfg.branch || "main")}/${filePath.split("/").map(encodeURIComponent).join("/")}?t=${Date.now()}`;
+          const rRes = await fetch(rawUrl, { cache: "no-store" });
+          if (rRes.ok) {
+            const csvText = await rRes.text();
+            const parsed = parseInventoryCsv(csvText);
+            if (parsed.length > 0) {
+              products = parsed;
+              saveProductsState();
+              if (notify) showToast(`Inventario leído desde ${filePath} (${products.length} productos).`);
+              return true;
+            }
+          }
+        } catch (_) {}
+        if (notify) showToast(`No se pudo leer ${filePath} en GitHub: ${err.message}`, "error");
+      }
+      return false;
+    }
+
+    async function writeInventoryToGithub(messageText) {
+      const filePath = githubCfg.inventoryPath || "Inventario.csv";
+      return writeGithubCsvFile(
+        filePath,
+        "inventorySha",
+        serializeInventoryToCsv(products),
+        messageText
+      );
+    }
+
+    async function writeClientsToGithub(messageText) {
+      const clientsFile = (githubCfg.clientsPath || "clientes.csv").trim().replace(/^\/+/, "") || "clientes.csv";
+      githubCfg.clientsPath = clientsFile;
+      return writeGithubCsvFile(
+        clientsFile,
+        "clientsSha",
+        serializeClientsToCsv(clients),
+        messageText
+      );
+    }
+
+    async function writeInvoicesToGithub(messageText) {
+      return writeGithubCsvFile(
+        githubCfg.invoicesPath,
+        "invoicesSha",
+        serializeInvoicesToCsv(invoices),
+        messageText
+      );
+    }
+
+    function getInvoiceFileName(inv) {
+      const cleanNum = String(inv?.number || "").trim() || "#000001";
+      return `Factura Hierro Sammy ${cleanNum}`.replace(/[\\/:*?"<>|]/g, "").trim();
+    }
+
+    const BACKUP_IDB_NAME = "HierroSammyPCBackupDB";
+    const BACKUP_IDB_STORE = "handles";
+    let pcBackupDirHandle = null;
+    let pcBackupFileHandle = null;
+    let pcBackupTargetName = "";
+    let pcBackupLastTime = "";
+
+    function openBackupHandleDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB no disponible"));
+        const req = indexedDB.open(BACKUP_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          req.result.createObjectStore(BACKUP_IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function persistPcHandle(key, handle) {
+      try {
+        const db = await openBackupHandleDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(BACKUP_IDB_STORE, "readwrite");
+          tx.objectStore(BACKUP_IDB_STORE).put(handle, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {}
+    }
+
+    async function loadPersistedPcHandles() {
+      try {
+        const db = await openBackupHandleDb();
+        const getVal = (key) => new Promise((resolve) => {
+          const tx = db.transaction(BACKUP_IDB_STORE, "readonly");
+          const req = tx.objectStore(BACKUP_IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+        pcBackupDirHandle = await getVal("dirHandle");
+        pcBackupFileHandle = await getVal("fileHandle");
+        if (pcBackupDirHandle) {
+          pcBackupTargetName = `Carpeta: ${pcBackupDirHandle.name}`;
+        } else if (pcBackupFileHandle) {
+          pcBackupTargetName = `Archivo: ${pcBackupFileHandle.name}`;
+        }
+        updateLocalBackupUI();
+      } catch (_) {}
+    }
+
+    async function verifyHandlePermission(handle, askUser = false) {
+      if (!handle) return false;
+      const opts = { mode: "readwrite" };
+      if ((await handle.queryPermission(opts)) === "granted") return true;
+      if (askUser && (await handle.requestPermission(opts)) === "granted") return true;
+      return false;
+    }
+
+    function buildFullBackupPayload() {
+      return {
+        empresa: "HIERRO SAMMY, C.A",
+        rif: "J-50055307-2",
+        fechaRespaldo: new Date().toISOString(),
+        fechaLegible: new Date().toLocaleString("es-VE"),
+        tasaBcv: bcvRate,
+        usuarioActivo: activeCashier || "NO ASIGNADO",
+        totales: {
+          facturas: invoices.length,
+          clientes: clients.length,
+          productos: products.length
+        },
+        invoices,
+        clients,
+        products,
+        csvSnapshots: {
+          facturasCsv: serializeInvoicesToCsv(invoices),
+          clientesCsv: serializeClientsToCsv(clients),
+          inventarioCsv: serializeInventoryToCsv(products)
+        }
+      };
+    }
+
+    async function writeFileToDirectory(dirHandle, fileName, content) {
+      const fh = await dirHandle.getFileHandle(fileName, { create: true });
+      const writable = await fh.createWritable();
+      await writable.write(content);
+      await writable.close();
+    }
+
+    async function saveLocalPcBackupNow(interactive = false) {
+      const payload = buildFullBackupPayload();
+      const jsonContent = JSON.stringify(payload, null, 2);
+
+      if (pcBackupDirHandle) {
+        const ok = await verifyHandlePermission(pcBackupDirHandle, interactive);
+        if (ok) {
+          try {
+            await writeFileToDirectory(pcBackupDirHandle, "facturas.csv", payload.csvSnapshots.facturasCsv);
+            await writeFileToDirectory(pcBackupDirHandle, "clientes.csv", payload.csvSnapshots.clientesCsv);
+            await writeFileToDirectory(pcBackupDirHandle, "Inventario.csv", payload.csvSnapshots.inventarioCsv);
+            await writeFileToDirectory(pcBackupDirHandle, "Respaldo_Completo_HierroSammy.json", jsonContent);
+            pcBackupLastTime = new Date().toLocaleString("es-VE");
+            updateLocalBackupUI();
+            if (interactive) showToast(`Respaldo grabado en carpeta "${pcBackupDirHandle.name}" de tu PC.`);
+            return true;
+          } catch (err) {
+            if (interactive) showToast(`Error escribiendo en carpeta PC: ${err.message}`, "error");
+          }
+        } else if (!interactive) {
+          updateLocalBackupUI(true);
+        }
+      }
+
+      if (pcBackupFileHandle) {
+        const ok = await verifyHandlePermission(pcBackupFileHandle, interactive);
+        if (ok) {
+          try {
+            const writable = await pcBackupFileHandle.createWritable();
+            await writable.write(jsonContent);
+            await writable.close();
+            pcBackupLastTime = new Date().toLocaleString("es-VE");
+            updateLocalBackupUI();
+            if (interactive) showToast(`Respaldo actualizado en "${pcBackupFileHandle.name}" en tu PC.`);
+            return true;
+          } catch (err) {
+            if (interactive) showToast(`Error escribiendo archivo en PC: ${err.message}`, "error");
+          }
+        } else if (!interactive) {
+          updateLocalBackupUI(true);
+        }
+      }
+
+      if (interactive || (!pcBackupDirHandle && !pcBackupFileHandle)) {
+        triggerPcFileDownload(
+          `Respaldo_HierroSammy_${new Date().toISOString().slice(0, 10)}.json`,
+          jsonContent,
+          "application/json;charset=utf-8"
+        );
+        pcBackupLastTime = new Date().toLocaleString("es-VE");
+        updateLocalBackupUI();
+        if (interactive) showToast("Respaldo descargado directamente a tu PC.");
+        return true;
+      }
+      return false;
+    }
+
+    function triggerPcFileDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function linkPcBackupDirectory() {
+      if (!window.showDirectoryPicker) {
+        showToast("Tu navegador no soporta carpetas directas. Usa 'Vincular Archivo' o 'Grabar Respaldo Ahora'.", "error");
+        return;
+      }
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+        pcBackupDirHandle = dirHandle;
+        pcBackupFileHandle = null;
+        pcBackupTargetName = `Carpeta: ${dirHandle.name}`;
+        await persistPcHandle("dirHandle", dirHandle);
+        await persistPcHandle("fileHandle", null);
+        await saveLocalPcBackupNow(true);
+      } catch (err) {
+        if (err?.name !== "AbortError") {
+          showToast(`No se pudo vincular la carpeta: ${err.message}`, "error");
+        }
+      }
+    }
+
+    async function linkPcBackupSingleFile() {
+      if (!window.showSaveFilePicker) {
+        saveLocalPcBackupNow(true);
+        return;
+      }
+      try {
+        const fileHandle = await window.showSaveFilePicker({
+          suggestedName: "Respaldo_Completo_HierroSammy.json",
+          types: [{
+            description: "Respaldo JSON Hierro Sammy",
+            accept: { "application/json": [".json"] }
+          }]
+        });
+        pcBackupFileHandle = fileHandle;
+        pcBackupDirHandle = null;
+        pcBackupTargetName = `Archivo: ${fileHandle.name}`;
+        await persistPcHandle("fileHandle", fileHandle);
+        await persistPcHandle("dirHandle", null);
+        await saveLocalPcBackupNow(true);
+      } catch (err) {
+        if (err?.name !== "AbortError") {
+          showToast(`No se pudo vincular el archivo: ${err.message}`, "error");
+        }
+      }
+    }
+
+    async function unlinkPcBackup() {
+      pcBackupDirHandle = null;
+      pcBackupFileHandle = null;
+      pcBackupTargetName = "";
+      pcBackupLastTime = "";
+      await persistPcHandle("dirHandle", null);
+      await persistPcHandle("fileHandle", null);
+      updateLocalBackupUI();
+      showToast("Carpeta/archivo de respaldo PC desvinculado.");
+    }
+
+    function updateLocalBackupUI(needsPermission = false) {
+      const badge = document.getElementById("local-backup-badge");
+      const detail = document.getElementById("local-backup-status-detail");
+      const lastEl = document.getElementById("local-backup-last-saved");
+
+      if (pcBackupTargetName) {
+        if (needsPermission) {
+          if (badge) {
+            badge.innerHTML = `<span>💾 Respaldo PC: Autorizar</span>`;
+            badge.className = "bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer";
+          }
+          if (detail) {
+            detail.innerHTML = `<span class="text-amber-700 font-bold">⚠ ${escapeHtml(pcBackupTargetName)} vinculada (haz clic en "Grabar Respaldo Ahora en PC" para reautorizar escritura en esta sesión).</span>`;
+          }
+        } else {
+          if (badge) {
+            badge.innerHTML = `<span>💾 Respaldo PC: Activo</span>`;
+            badge.className = "bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer";
+          }
+          if (detail) {
+            detail.innerHTML = `<span class="text-emerald-700 font-bold">✔ Guardando automáticamente en tu PC → ${escapeHtml(pcBackupTargetName)}</span>`;
+          }
+        }
+      } else {
+        if (badge) {
+          badge.innerHTML = `<span>💾 Respaldo PC: Descarga</span>`;
+          badge.className = "bg-brand-primary hover:bg-brand-secondary text-white font-extrabold text-xs px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer";
+        }
+        if (detail) {
+          detail.textContent = "Sin carpeta vinculada: al emitir/reversar facturas se descargará el respaldo en tu PC, o vincula una carpeta para grabarlo sin preguntar.";
+        }
+      }
+
+      if (lastEl) {
+        lastEl.textContent = pcBackupLastTime ? `Último grabado en PC: ${pcBackupLastTime}` : "";
+      }
+    }
+
+    function openLocalBackupModal() {
+      updateLocalBackupUI();
+      document.getElementById("local-backup-modal").classList.remove("hidden");
+    }
+
+    function closeLocalBackupModal() {
+      document.getElementById("local-backup-modal").classList.add("hidden");
+    }
+
+    function restoreFromPcBackupFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(String(e.target?.result || "{}"));
+          if (!Array.isArray(data.invoices) && !Array.isArray(data.clients) && !Array.isArray(data.products)) {
+            showToast("El archivo seleccionado no es un respaldo válido de Hierro Sammy.", "error");
+            return;
+          }
+          if (!confirm(`¿Restaurar respaldo del ${data.fechaLegible || "archivo"}? Esto reemplazará los datos actuales en pantalla.`)) return;
+
+          if (Array.isArray(data.invoices)) {
+            invoices = data.invoices;
+            localStorage.setItem(KEYS.INVOICES, JSON.stringify(invoices));
+          }
+          if (Array.isArray(data.clients)) {
+            clients = data.clients;
+            localStorage.setItem(KEYS.CLIENTS, JSON.stringify(clients));
+          }
+          if (Array.isArray(data.products)) {
+            products = data.products;
+            saveProductsState();
+          }
+          if (data.tasaBcv > 0) {
+            bcvRate = Number(data.tasaBcv);
+            localStorage.setItem(KEYS.CONFIG, JSON.stringify({ bcvRate }));
+          }
+          updateGlobalUI();
+          recalculateTotals();
+          renderInvoicesDatabase();
+          renderClientsDirectory();
+          closeLocalBackupModal();
+          showToast("Respaldo local restaurado desde la PC.");
+        } catch (err) {
+          showToast(`Error al leer archivo de respaldo: ${err.message}`, "error");
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+      event.target.value = "";
+    }
+
+    async function initBillingSystem() {
+      loadGithubConfig();
+      await loadPersistedPcHandles();
+      updateGithubBadge();
+      applyLockScreenState();
+
+      try {
+        const savedCfg = JSON.parse(localStorage.getItem(KEYS.CONFIG) || "{}");
+        if (savedCfg.bcvRate > 0) bcvRate = Number(savedCfg.bcvRate);
+      } catch (e) {}
+
+      await loadInventoryProducts();
+
+      try {
+        clients = JSON.parse(localStorage.getItem(KEYS.CLIENTS) || "[]");
+      } catch (e) { clients = []; }
+
+      try {
+        invoices = JSON.parse(localStorage.getItem(KEYS.INVOICES) || "[]");
+      } catch (e) { invoices = []; }
+
+      try {
+        systemUsers = JSON.parse(localStorage.getItem(KEYS.USERS) || "[]");
+      } catch (e) { systemUsers = []; }
+
+      await Promise.all([
+        fetchBcvRateAuto(),
+        syncUsersFromGithub(false),
+        syncInventoryFromGithub(false),
+        syncClientsFromGithub(false),
+        syncInvoicesFromGithub(false)
+      ]);
+
+      updateGlobalUI();
+      renderInvoiceTable();
+      recalculateTotals();
+      applyLockScreenState();
+    }
+
+    async function loadInventoryProducts() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(KEYS.PRODUCTS) || "[]");
+        if (Array.isArray(stored) && stored.length > 0) {
+          products = stored.map(p => ({
+            codigo: (p.codigoSku || p.codigo || "").toUpperCase(),
+            nombre: p.nombreProducto || p.producto || "",
+            categoria: p.categoria || "GENERAL",
+            stock: Number(p.stock) || 0,
+            precioUsd: Number(p.precioDolar !== undefined ? p.precioDolar : p.precioUsd) || 0
+          }));
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch(`Inventario.csv?v=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const text = await res.text();
+          const lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
+          const parsed = [];
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(";");
+            if (cols.length >= 6 && cols[0].trim()) {
+              parsed.push({
+                codigo: cols[0].trim().toUpperCase(),
+                nombre: cols[1].trim(),
+                categoria: (cols[2] || "GENERAL").trim(),
+                stock: parseInt(cols[4], 10) || 0,
+                precioUsd: parseFloat((cols[5] || "0").replace(/\$/g, "").replace(/\./g, "").replace(",", ".")) || 0
+              });
+            }
+          }
+          if (parsed.length > 0) {
+            products = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+
+      products = [
+        { codigo: "UCS18578", nombre: "Sierra Circular 7-1/4 1200W", categoria: "HERRAMIENTAS", stock: 15, precioUsd: 30.00 },
+        { codigo: "UPS2408", nombre: "Lijadora Orbital De Mano 240W", categoria: "HERRAMIENTAS", stock: 10, precioUsd: 25.00 },
+        { codigo: "UCOS223589", nombre: "Sierra Cortadora de Metal 14\"", categoria: "HERRAMIENTAS", stock: 20, precioUsd: 15.00 },
+        { codigo: "CAB-38", nombre: "Cabilla Corrugada 3/8 x 6m", categoria: "HIERRO", stock: 120, precioUsd: 6.50 },
+        { codigo: "ELEC-6013", nombre: "Electrodo 6013 1/8 (Kg)", categoria: "SOLDADURA", stock: 85, precioUsd: 4.20 }
+      ];
+    }
+
+    async function fetchBcvRateAuto() {
+      try {
+        const res = await fetch(`https://ve.dolarapi.com/v1/dolares/oficial?nocache=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const val = parseFloat(data?.promedio ?? data?.venta ?? 0);
+          if (val > 0) {
+            bcvRate = Number(val.toFixed(4));
+            localStorage.setItem(KEYS.CONFIG, JSON.stringify({ bcvRate }));
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveProductsState() {
+      try {
+        const existingRaw = JSON.parse(localStorage.getItem(KEYS.PRODUCTS) || "[]");
+        const formattedProducts = products.map(p => {
+          const prev = Array.isArray(existingRaw)
+            ? existingRaw.find(item => (item.codigoSku || item.codigo || "").toUpperCase() === p.codigo)
+            : null;
+          const tasa = Number(p.tasaCambio || prev?.tasaCambio || bcvRate);
+          const usd = Number(p.precioUsd ?? prev?.precioDolar ?? 0);
+          return {
+            codigoSku: p.codigo,
+            nombreProducto: p.nombre || prev?.nombreProducto || "",
+            categoria: p.categoria || prev?.categoria || "General",
+            descripcion: p.descripcion !== undefined ? p.descripcion : (prev?.descripcion || ""),
+            stock: Math.max(0, parseInt(p.stock, 10) || 0),
+            precioDolar: usd,
+            precioBcv: Number((usd * tasa).toFixed(2)),
+            foto: p.foto !== undefined ? p.foto : (prev?.foto || ""),
+            tasaCambio: tasa
+          };
+        });
+        localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(formattedProducts));
+
+        const rawBackup = localStorage.getItem("hierrosammy_offline_backup");
+        if (rawBackup) {
+          const parsedBackup = JSON.parse(rawBackup);
+          if (parsedBackup && Array.isArray(parsedBackup.products)) {
+            parsedBackup.products = formattedProducts;
+            parsedBackup.timestamp = new Date().toISOString();
+            parsedBackup.csvSnapshot = serializeInventoryToCsv(products);
+            localStorage.setItem("hierrosammy_offline_backup", JSON.stringify(parsedBackup));
+          }
+        }
+      } catch (e) {}
+    }
+
+    function updateGlobalUI() {
+      const rateStr = formatBs(bcvRate) + " Bs.";
+      document.getElementById("display-bcv-rate").textContent = rateStr;
+      document.getElementById("summary-bcv-rate").textContent = formatBs(bcvRate) + " Bs./$";
+      document.getElementById("clients-count-badge").textContent = clients.length;
+      document.getElementById("invoices-count-badge").textContent = invoices.length;
+      const nextNum = String(invoices.length + 1).padStart(6, "0");
+      document.getElementById("invoice-counter-badge").textContent = `Próxima Factura: #${nextNum}`;
+      updateCashierUI();
+      renderInvoiceTable();
+    }
+
+    function switchTab(tabName) {
+      document.getElementById("module-billing").classList.add("hidden");
+      document.getElementById("module-invoices").classList.add("hidden");
+      document.getElementById("module-clients").classList.add("hidden");
+      document.getElementById("module-reversals").classList.add("hidden");
+
+      const inactiveClass = "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-display font-extrabold uppercase px-4 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer";
+      const activeClass = "bg-brand-accent text-white font-display font-black uppercase px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition cursor-pointer";
+
+      document.getElementById("tab-btn-billing").className = inactiveClass;
+      document.getElementById("tab-btn-invoices").className = inactiveClass;
+      document.getElementById("tab-btn-clients").className = inactiveClass;
+
+      if (tabName === "billing") {
+        document.getElementById("module-billing").classList.remove("hidden");
+        document.getElementById("tab-btn-billing").className = activeClass;
+      } else if (tabName === "invoices") {
+        document.getElementById("module-invoices").classList.remove("hidden");
+        document.getElementById("tab-btn-invoices").className = activeClass;
+        renderInvoicesDatabase();
+      } else if (tabName === "clients") {
+        document.getElementById("module-clients").classList.remove("hidden");
+        document.getElementById("tab-btn-clients").className = activeClass;
+        renderClientsDirectory();
+      } else if (tabName === "reversals") {
+        document.getElementById("module-reversals").classList.remove("hidden");
+        renderInvoiceHistory();
+      }
+    }
+
+    function toggleDiscountBox() {
+      const enabled = document.getElementById("discount-toggle").checked;
+      document.getElementById("discount-controls").classList.toggle("hidden", !enabled);
+      if (!enabled) {
+        document.getElementById("discount-value").value = "";
+      }
+      recalculateTotals();
+    }
+
+    function getCalculationBreakdown() {
+      const subtotalUsd = currentItems.reduce((acc, i) => acc + (i.precioUsd * i.qty), 0);
+
+      const discountEnabled = document.getElementById("discount-toggle")?.checked || false;
+      const discountType = document.getElementById("discount-type")?.value || "PERCENT";
+      const rawDiscountVal = parseFloat(document.getElementById("discount-value")?.value) || 0;
+
+      let discountUsd = 0;
+      let discountPercentDisplay = 0;
+
+      if (discountEnabled && rawDiscountVal > 0 && subtotalUsd > 0) {
+        if (discountType === "PERCENT") {
+          discountPercentDisplay = Math.min(100, rawDiscountVal);
+          discountUsd = (subtotalUsd * discountPercentDisplay) / 100;
+        } else {
+          discountUsd = Math.min(subtotalUsd, rawDiscountVal);
+          discountPercentDisplay = subtotalUsd > 0 ? (discountUsd / subtotalUsd) * 100 : 0;
+        }
+      }
+
+      discountUsd = Number(discountUsd.toFixed(2));
+      const taxableBaseUsd = Number(Math.max(0, subtotalUsd - discountUsd).toFixed(2));
+
+      const ivaEnabled = document.getElementById("iva-toggle")?.checked || false;
+      const ivaRate = ivaEnabled ? Math.max(0, parseFloat(document.getElementById("iva-rate-input")?.value) || 0) : 0;
+      const ivaUsd = ivaEnabled ? Number(((taxableBaseUsd * ivaRate) / 100).toFixed(2)) : 0;
+
+      const totalUsd = Number((taxableBaseUsd + ivaUsd).toFixed(2));
+      const totalBs = Number((totalUsd * bcvRate).toFixed(2));
+
+      return {
+        subtotalUsd: Number(subtotalUsd.toFixed(2)),
+        discountEnabled: discountEnabled && discountUsd > 0,
+        discountType,
+        discountPercentDisplay: Number(discountPercentDisplay.toFixed(2)),
+        discountUsd,
+        taxableBaseUsd,
+        ivaEnabled: ivaEnabled && ivaRate > 0,
+        ivaRate,
+        ivaUsd,
+        totalUsd,
+        totalBs
+      };
+    }
+
+    function recalculateTotals() {
+      const calc = getCalculationBreakdown();
+
+      document.getElementById("summary-subtotal-usd").textContent = `$${calc.subtotalUsd.toFixed(2)}`;
+
+      const discRow = document.getElementById("summary-discount-row");
+      if (calc.discountEnabled) {
+        discRow.classList.remove("hidden");
+        discRow.classList.add("flex");
+        document.getElementById("summary-discount-label").textContent =
+          calc.discountType === "PERCENT"
+            ? `Descuento (${calc.discountPercentDisplay}%):`
+            : `Descuento:`;
+        document.getElementById("summary-discount-usd").textContent = `-$${calc.discountUsd.toFixed(2)}`;
+      } else {
+        discRow.classList.add("hidden");
+        discRow.classList.remove("flex");
+      }
+
+      const ivaRow = document.getElementById("summary-iva-row");
+      if (calc.ivaEnabled) {
+        ivaRow.classList.remove("hidden");
+        ivaRow.classList.add("flex");
+        document.getElementById("summary-iva-label").textContent = `IVA (${calc.ivaRate}%):`;
+        document.getElementById("summary-iva-usd").textContent = `+$${calc.ivaUsd.toFixed(2)}`;
+      } else {
+        ivaRow.classList.add("hidden");
+        ivaRow.classList.remove("flex");
+      }
+
+      document.getElementById("summary-total-usd").textContent = `$${calc.totalUsd.toFixed(2)}`;
+      document.getElementById("summary-total-bs").textContent = `Bs. ${formatBs(calc.totalBs)}`;
+
+      updatePaymentCalculations();
+    }
+
+    function renderInvoicesDatabase() {
+      const activeInvoices = invoices.filter(i => i.status !== "REVERSADA");
+      const reversedInvoices = invoices.filter(i => i.status === "REVERSADA");
+
+      const sumUsd = activeInvoices.reduce((acc, i) => acc + Number(i.totalUsd || 0), 0);
+      const sumBs = activeInvoices.reduce((acc, i) => acc + Number(i.totalBs || 0), 0);
+
+      document.getElementById("db-stat-active-count").textContent = activeInvoices.length;
+      document.getElementById("db-stat-total-usd").textContent = "$" + sumUsd.toFixed(2);
+      document.getElementById("db-stat-total-bs").textContent = "Bs. " + formatBs(sumBs);
+      document.getElementById("db-stat-reversed-count").textContent = reversedInvoices.length;
+
+      const q = (document.getElementById("db-invoice-search").value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("db-invoice-status-filter").value;
+      const methodFilter = document.getElementById("db-invoice-method-filter").value;
+
+      const filtered = invoices.filter(inv => {
+        const matchesQuery = !q ||
+          inv.number.toLowerCase().includes(q) ||
+          (inv.cashier || "").toLowerCase().includes(q) ||
+          (inv.client?.doc || "").toLowerCase().includes(q) ||
+          (inv.client?.name || "").toLowerCase().includes(q);
+
+        const matchesStatus = statusFilter === "ALL" || inv.status === statusFilter;
+
+        const methodsText = (inv.payments || []).map(p => p.method).join(" ");
+        const matchesMethod = methodFilter === "ALL" || methodsText.includes(methodFilter);
+
+        return matchesQuery && matchesStatus && matchesMethod;
+      });
+
+      const tbody = document.getElementById("db-invoices-tbody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 font-medium">No hay facturas registradas en facturas.csv que coincidan con los filtros.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(inv => {
+        const isReversed = inv.status === "REVERSADA";
+        const methodsHtml = (inv.payments || []).map(p =>
+          `<div class="text-[11px] font-semibold text-slate-700">• ${escapeHtml(p.method)} ${p.ref ? `<span class="text-slate-400">(${escapeHtml(p.ref)})</span>` : ''}</div>`
+        ).join("");
+
+        return `
+          <tr class="${isReversed ? 'bg-red-50/60' : 'hover:bg-slate-50'}">
+            <td class="py-2.5 px-3 font-mono font-extrabold text-brand-primary whitespace-nowrap">${inv.number}</td>
+            <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${inv.date}</td>
+            <td class="py-2.5 px-3 font-bold uppercase text-brand-secondary whitespace-nowrap">${escapeHtml(inv.cashier || "NO REGISTRADO")}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold uppercase text-slate-900">${escapeHtml(inv.client?.name || "")}</div>
+              <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(inv.client?.doc || "")}</div>
+            </td>
+            <td class="py-2.5 px-3">${methodsHtml}</td>
+            <td class="py-2.5 px-3 text-right font-display font-black text-sm text-emerald-700 whitespace-nowrap">$${Number(inv.totalUsd).toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-slate-800 whitespace-nowrap">Bs. ${formatBs(inv.totalBs)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2.5 py-0.5 rounded-full font-extrabold text-[10px] uppercase ${isReversed ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}">
+                ${inv.status}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <button onclick="viewInvoiceById('${inv.id}')" class="bg-brand-primary hover:bg-brand-secondary text-white font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer transition">
+                Ver / PDF
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportInvoicesCsv() {
+      if (invoices.length === 0) {
+        showToast("No hay facturas para exportar.", "error");
+        return;
+      }
+      const blob = new Blob([serializeInvoicesToCsv(invoices)], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `facturas_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Base de datos de facturas exportada en CSV.");
+    }
+
+    function exportInvoicesJson() {
+      const payload = buildFullBackupPayload();
+      triggerPcFileDownload(
+        `Respaldo_Completo_HierroSammy_${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(payload, null, 2),
+        "application/json;charset=utf-8"
+      );
+      showToast("Respaldo completo descargado en la PC.");
+    }
+
+    function handleClientSearch() {
+      const input = document.getElementById("client-search-input");
+      const query = input.value.trim().toLowerCase();
+      const dropdown = document.getElementById("client-dropdown");
+
+      if (!query) {
+        dropdown.classList.add("hidden");
+        setRegisterButtonState(false);
+        return;
+      }
+
+      const matches = clients.filter(c =>
+        c.doc.toLowerCase().includes(query) ||
+        c.name.toLowerCase().includes(query)
+      );
+
+      if (matches.length > 0) {
+        dropdown.innerHTML = matches.map(c => `
+          <div onclick="selectClient('${c.id}')" class="p-3 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition">
+            <div>
+              <div class="font-display font-extrabold text-sm text-brand-primary uppercase">${escapeHtml(c.name)}</div>
+              <div class="text-xs text-slate-500">🪪 ${escapeHtml(c.doc)} • 📞 ${escapeHtml(c.phone)}</div>
+            </div>
+            <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Seleccionar</span>
+          </div>
+        `).join("");
+        dropdown.classList.remove("hidden");
+        setRegisterButtonState(false);
+      } else {
+        dropdown.innerHTML = `
+          <div class="p-3 bg-amber-50 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-amber-900">Cliente no encontrado en clientes.csv.</span>
+            <button type="button" onclick="openRegisterClientModal()" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">
+              + Registrar Ahora
+            </button>
+          </div>
+        `;
+        dropdown.classList.remove("hidden");
+        setRegisterButtonState(true);
+      }
+    }
+
+    function setRegisterButtonState(active) {
+      const regBtn = document.getElementById("btn-open-register-client");
+      if (active) {
+        regBtn.disabled = false;
+        regBtn.className = "bg-brand-accent hover:bg-brand-accentHover text-white font-display font-black uppercase px-4 py-2.5 rounded-xl text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-1.5 shrink-0 cursor-pointer animate-pulse";
+      } else {
+        regBtn.disabled = true;
+        regBtn.className = "bg-slate-200 text-slate-400 cursor-not-allowed font-display font-extrabold uppercase px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shrink-0";
+      }
+    }
+
+    function selectClient(clientId) {
+      const found = clients.find(c => c.id === clientId);
+      if (!found) return;
+
+      selectedClient = found;
+      document.getElementById("client-search-input").value = "";
+      document.getElementById("client-dropdown").classList.add("hidden");
+      setRegisterButtonState(false);
+
+      document.getElementById("sel-client-name").textContent = found.name;
+      document.getElementById("sel-client-doc").textContent = found.doc;
+      document.getElementById("sel-client-phone").textContent = found.phone;
+      document.getElementById("sel-client-address").textContent = found.address;
+
+      document.getElementById("selected-client-card").classList.remove("hidden");
+      const pill = document.getElementById("client-status-pill");
+      pill.textContent = "✔ Cliente verificado";
+      pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+      document.getElementById("product-search-input").focus();
+    }
+
+    function clearSelectedClient() {
+      selectedClient = null;
+      document.getElementById("selected-client-card").classList.add("hidden");
+      const pill = document.getElementById("client-status-pill");
+      pill.textContent = "Sin cliente seleccionado";
+      pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+      document.getElementById("client-search-input").focus();
+    }
+
+    function openRegisterClientModal() {
+      document.getElementById("edit-client-id").value = "";
+      document.getElementById("client-modal-title").textContent = "Registro de Nuevo Cliente";
+      document.getElementById("btn-save-client-submit").textContent = "Registrar y Facturar";
+
+      const rawQuery = document.getElementById("client-search-input").value.trim();
+      document.getElementById("client-dropdown").classList.add("hidden");
+
+      if (/^[VvJjEeGgPp]?-?\d+/.test(rawQuery)) {
+        document.getElementById("reg-client-doc").value = rawQuery.toUpperCase();
+        document.getElementById("reg-client-name").value = "";
+      } else {
+        document.getElementById("reg-client-name").value = rawQuery;
+        document.getElementById("reg-client-doc").value = "";
+      }
+      document.getElementById("reg-client-phone").value = "";
+      document.getElementById("reg-client-address").value = "";
+      document.getElementById("register-client-modal").classList.remove("hidden");
+    }
+
+    function openEditClientModal(clientId) {
+      const target = clients.find(c => c.id === clientId);
+      if (!target) return;
+
+      document.getElementById("edit-client-id").value = target.id;
+      document.getElementById("client-modal-title").textContent = "Modificar Cliente";
+      document.getElementById("btn-save-client-submit").textContent = "Guardar Cambios";
+      document.getElementById("reg-client-name").value = target.name;
+      document.getElementById("reg-client-doc").value = target.doc;
+      document.getElementById("reg-client-phone").value = target.phone;
+      document.getElementById("reg-client-address").value = target.address;
+      document.getElementById("register-client-modal").classList.remove("hidden");
+    }
+
+    function closeRegisterClientModal() {
+      document.getElementById("register-client-modal").classList.add("hidden");
+    }
+
+    async function saveClient(event) {
+      event.preventDefault();
+      const editId = document.getElementById("edit-client-id").value.trim();
+      const name = document.getElementById("reg-client-name").value.trim();
+      const doc = document.getElementById("reg-client-doc").value.trim().toUpperCase();
+      const phone = document.getElementById("reg-client-phone").value.trim();
+      const address = document.getElementById("reg-client-address").value.trim();
+
+      const duplicate = clients.find(c => c.doc.toUpperCase() === doc && c.id !== editId);
+      if (duplicate) {
+        showToast("Ya existe otro cliente con esa Cédula/RIF.", "error");
+        return;
+      }
+
+      if (editId) {
+        const idx = clients.findIndex(c => c.id === editId);
+        if (idx !== -1) {
+          clients[idx] = { ...clients[idx], name, doc, phone, address };
+          localStorage.setItem(KEYS.CLIENTS, JSON.stringify(clients));
+          if (selectedClient && selectedClient.id === editId) {
+            selectedClient = clients[idx];
+            selectClient(editId);
+          }
+          await writeClientsToGithub(`Actualizar cliente ${doc} en ${githubCfg.clientsPath}`);
+          await saveLocalPcBackupNow(false);
+          updateGlobalUI();
+          renderClientsDirectory();
+          closeRegisterClientModal();
+          showToast(`Cliente ${name} modificado.`);
+        }
+        return;
+      }
+
+      const newClient = { id: "CLI-" + Date.now(), name, doc, phone, address };
+      clients.push(newClient);
+      localStorage.setItem(KEYS.CLIENTS, JSON.stringify(clients));
+      await writeClientsToGithub(`Agregar cliente ${doc} a ${githubCfg.clientsPath}`);
+      await saveLocalPcBackupNow(false);
+      updateGlobalUI();
+      closeRegisterClientModal();
+      switchTab("billing");
+      selectClient(newClient.id);
+      showToast(`Cliente ${newClient.name} registrado y seleccionado.`);
+    }
+
+    async function deleteClient(clientId) {
+      const target = clients.find(c => c.id === clientId);
+      if (!target) return;
+      if (!confirm(`¿Eliminar a "${target.name}" (${target.doc}) y reescribir ${githubCfg.clientsPath}?`)) return;
+
+      clients = clients.filter(c => c.id !== clientId);
+      localStorage.setItem(KEYS.CLIENTS, JSON.stringify(clients));
+      if (selectedClient && selectedClient.id === clientId) {
+        clearSelectedClient();
+      }
+      await writeClientsToGithub(`Eliminar cliente ${target.doc} de ${githubCfg.clientsPath}`);
+      await saveLocalPcBackupNow(false);
+      updateGlobalUI();
+      renderClientsDirectory();
+      showToast(`Cliente ${target.name} eliminado.`);
+    }
+
+    function renderClientsDirectory() {
+      const tbody = document.getElementById("clients-directory-tbody");
+      if (clients.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No hay clientes en clientes.csv.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = clients.map(c => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-mono font-extrabold text-brand-primary">${escapeHtml(c.doc)}</td>
+          <td class="py-2.5 px-3 font-bold uppercase">${escapeHtml(c.name)}</td>
+          <td class="py-2.5 px-3">${escapeHtml(c.phone)}</td>
+          <td class="py-2.5 px-3 text-slate-600">${escapeHtml(c.address)}</td>
+          <td class="py-2.5 px-3 text-center">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="selectClient('${c.id}'); switchTab('billing');" class="bg-brand-primary hover:bg-brand-secondary text-white font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
+                Facturar
+              </button>
+              <button onclick="openEditClientModal('${c.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
+                Editar
+              </button>
+              <button onclick="deleteClient('${c.id}')" class="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold px-2.5 py-1 rounded-lg text-[11px] transition cursor-pointer">
+                Eliminar
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function handleProductSearch() {
+      const query = document.getElementById("product-search-input").value.trim().toLowerCase();
+      const dropdown = document.getElementById("product-dropdown");
+
+      if (!query) {
+        dropdown.classList.add("hidden");
+        return;
+      }
+
+      const matches = products.filter(p =>
+        p.codigo.toLowerCase().includes(query) ||
+        p.nombre.toLowerCase().includes(query)
+      ).slice(0, 10);
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `<div class="p-3 text-xs text-slate-500">No se encontraron productos con "${escapeHtml(query)}".</div>`;
+        dropdown.classList.remove("hidden");
+        return;
+      }
+
+      dropdown.innerHTML = matches.map(p => {
+        const priceBs = p.precioUsd * bcvRate;
+        const outOfStock = p.stock <= 0;
+        return `
+          <div onclick="${outOfStock ? '' : `addProductToInvoice('${p.codigo}')`}" class="p-2.5 ${outOfStock ? 'opacity-50 bg-red-50 cursor-not-allowed' : 'hover:bg-slate-50 cursor-pointer'} flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-brand-primary text-white font-mono font-bold text-[11px] px-1.5 py-0.5 rounded">${escapeHtml(p.codigo)}</span>
+                <span class="font-display font-extrabold text-sm text-brand-primary uppercase">${escapeHtml(p.nombre)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Stock disponible: <strong>${p.stock} u.</strong></div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-display font-black text-sm text-emerald-700">$${p.precioUsd.toFixed(2)}</div>
+              <div class="text-[11px] font-bold text-slate-600">Bs. ${formatBs(priceBs)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      dropdown.classList.remove("hidden");
+    }
+
+    function handleProductKeydown(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addFirstMatchingProduct();
+      }
+    }
+
+    function addFirstMatchingProduct() {
+      const query = document.getElementById("product-search-input").value.trim().toLowerCase();
+      if (!query) return;
+
+      let match = products.find(p => p.codigo.toLowerCase() === query);
+      if (!match) {
+        match = products.find(p => p.codigo.toLowerCase().includes(query) || p.nombre.toLowerCase().includes(query));
+      }
+      if (!match) {
+        showToast("Producto no encontrado en el inventario.", "error");
+        return;
+      }
+      addProductToInvoice(match.codigo);
+    }
+
+    function addProductToInvoice(codigo) {
+      const prod = products.find(p => p.codigo === codigo);
+      if (!prod) return;
+      if (prod.stock <= 0) {
+        showToast(`El producto [${prod.codigo}] está agotado.`, "error");
+        return;
+      }
+
+      const existing = currentItems.find(i => i.codigo === codigo);
+      if (existing) {
+        if (existing.qty + 1 > prod.stock) {
+          showToast(`Stock máximo disponible: ${prod.stock} unidades.`, "error");
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        currentItems.push({
+          codigo: prod.codigo,
+          nombre: prod.nombre,
+          qty: 1,
+          precioUsd: prod.precioUsd
+        });
+      }
+
+      document.getElementById("product-search-input").value = "";
+      document.getElementById("product-dropdown").classList.add("hidden");
+      renderInvoiceTable();
+      recalculateTotals();
+    }
+
+    function updateItemQty(codigo, newQtyRaw) {
+      const qty = parseInt(newQtyRaw, 10);
+      const item = currentItems.find(i => i.codigo === codigo);
+      const prod = products.find(p => p.codigo === codigo);
+      if (!item || !prod) return;
+
+      if (isNaN(qty) || qty <= 0) {
+        removeItemFromInvoice(codigo);
+        return;
+      }
+      if (qty > prod.stock) {
+        showToast(`Solo hay ${prod.stock} unidades disponibles en stock.`, "error");
+        item.qty = prod.stock;
+      } else {
+        item.qty = qty;
+      }
+      renderInvoiceTable();
+      recalculateTotals();
+    }
+
+    function removeItemFromInvoice(codigo) {
+      currentItems = currentItems.filter(i => i.codigo !== codigo);
+      renderInvoiceTable();
+      recalculateTotals();
+    }
+
+    function renderInvoiceTable() {
+      const tbody = document.getElementById("invoice-items-tbody");
+      let totalUnits = 0;
+
+      if (currentItems.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 font-medium">
+              No hay productos agregados en esta factura. Busca por código o nombre arriba.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = currentItems.map(item => {
+          const lineUsd = item.precioUsd * item.qty;
+          const lineBcv = lineUsd * bcvRate;
+          totalUnits += item.qty;
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-2.5 font-mono font-extrabold text-brand-primary">${escapeHtml(item.codigo)}</td>
+              <td class="py-2.5 px-2.5 font-bold text-slate-800 uppercase">${escapeHtml(item.nombre)}</td>
+              <td class="py-2.5 px-2 text-center">
+                <input
+                  type="number"
+                  min="1"
+                  value="${item.qty}"
+                  onchange="updateItemQty('${item.codigo}', this.value)"
+                  class="w-16 text-center border border-slate-300 rounded-lg py-1 font-bold text-slate-900 focus:border-brand-primary focus:outline-none"
+                />
+              </td>
+              <td class="py-2.5 px-2.5 text-right font-bold text-slate-700 whitespace-nowrap">Bs. ${formatBs(lineBcv)}</td>
+              <td class="py-2.5 px-2.5 text-right font-display font-black text-sm text-emerald-700 whitespace-nowrap">$${lineUsd.toFixed(2)}</td>
+              <td class="py-2.5 px-2 text-center">
+                <button
+                  type="button"
+                  onclick="removeItemFromInvoice('${item.codigo}')"
+                  title="Quitar producto"
+                  class="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold w-7 h-7 rounded-lg transition cursor-pointer"
+                >
+                  ✕
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("summary-items-count").textContent = `${totalUnits} unid.`;
+    }
+
+    function isDollarMethod(methodName) {
+      return methodName.includes("($)") || methodName.includes("Zelle") || methodName.includes("USDT");
+    }
+
+    function toggleMixedPayment() {
+      const isMixed = document.getElementById("mixed-payment-toggle").checked;
+      document.getElementById("mixed-payment-box").classList.toggle("hidden", !isMixed);
+      if (!isMixed) {
+        document.getElementById("payment-amount-2").value = "";
+        document.getElementById("payment-ref-2").value = "";
+      }
+      updatePaymentCalculations();
+    }
+
+    function updatePaymentCalculations() {
+      const calc = getCalculationBreakdown();
+      const totalUsd = calc.totalUsd;
+      const m1 = document.getElementById("payment-method-1").value;
+      const amt1 = parseFloat(document.getElementById("payment-amount-1").value) || 0;
+
+      document.getElementById("payment-amount-1-label").textContent = isDollarMethod(m1) ? "Monto en USD ($)" : "Monto en Bolívares (Bs.)";
+      const paid1Usd = isDollarMethod(m1) ? amt1 : (amt1 / bcvRate);
+
+      let paid2Usd = 0;
+      if (document.getElementById("mixed-payment-toggle").checked) {
+        const m2 = document.getElementById("payment-method-2").value;
+        const amt2 = parseFloat(document.getElementById("payment-amount-2").value) || 0;
+        document.getElementById("payment-amount-2-label").textContent = isDollarMethod(m2) ? "Complemento USD ($)" : "Complemento Bs.";
+        paid2Usd = isDollarMethod(m2) ? amt2 : (amt2 / bcvRate);
+      }
+
+      const totalPaidUsd = paid1Usd + paid2Usd;
+      const diffUsd = totalPaidUsd - totalUsd;
+      const statusEl = document.getElementById("payment-balance-status");
+
+      if (totalUsd === 0) {
+        statusEl.textContent = "Agrega productos para calcular";
+        statusEl.className = "text-slate-500";
+      } else if (Math.abs(diffUsd) < 0.02) {
+        statusEl.textContent = "✔ Pago Exacto Cubierto";
+        statusEl.className = "text-emerald-700";
+      } else if (diffUsd > 0) {
+        statusEl.textContent = `Vuelto: $${diffUsd.toFixed(2)} (Bs. ${formatBs(diffUsd * bcvRate)})`;
+        statusEl.className = "text-brand-primary";
+      } else {
+        const missingUsd = Math.abs(diffUsd);
+        statusEl.textContent = `Falta: $${missingUsd.toFixed(2)} (Bs. ${formatBs(missingUsd * bcvRate)})`;
+        statusEl.className = "text-brand-accent";
+      }
+    }
+
+    async function emitInvoice() {
+      if (!isSystemUnlocked || !activeCashier) {
+        showToast("Debes iniciar sesión con tu usuario y clave para emitir facturas.", "error");
+        lockSystem();
+        return;
+      }
+      if (!selectedClient) {
+        showToast("Debes seleccionar o registrar un cliente antes de facturar.", "error");
+        document.getElementById("client-search-input").focus();
+        return;
+      }
+      if (currentItems.length === 0) {
+        showToast("Agrega al menos un producto a la factura.", "error");
+        document.getElementById("product-search-input").focus();
+        return;
+      }
+
+      const calc = getCalculationBreakdown();
+      const totalUsd = calc.totalUsd;
+      const totalBs = calc.totalBs;
+
+      const m1 = document.getElementById("payment-method-1").value;
+      const amt1Input = parseFloat(document.getElementById("payment-amount-1").value);
+      const defaultAmt1 = isDollarMethod(m1) ? totalUsd : totalBs;
+      const finalAmt1 = !isNaN(amt1Input) && amt1Input > 0 ? amt1Input : defaultAmt1;
+      const ref1 = document.getElementById("payment-ref-1").value.trim();
+
+      const payments = [{ method: m1, amount: finalAmt1, ref: ref1 }];
+
+      if (document.getElementById("mixed-payment-toggle").checked) {
+        const m2 = document.getElementById("payment-method-2").value;
+        const amt2 = parseFloat(document.getElementById("payment-amount-2").value) || 0;
+        const ref2 = document.getElementById("payment-ref-2").value.trim();
+        if (amt2 > 0) {
+          payments.push({ method: m2, amount: amt2, ref: ref2 });
+        }
+      }
+
+      await syncInventoryFromGithub(false);
+
+      for (const item of currentItems) {
+        const prod = products.find(p => p.codigo === item.codigo);
+        if (!prod) {
+          showToast(`El producto [${item.codigo}] no existe en ${githubCfg.inventoryPath}.`, "error");
+          return;
+        }
+        if (prod.stock < item.qty) {
+          showToast(`Stock insuficiente para [${prod.codigo}] ${prod.nombre}. Disponible: ${prod.stock} unid.`, "error");
+          return;
+        }
+      }
+
+      currentItems.forEach(item => {
+        const prod = products.find(p => p.codigo === item.codigo);
+        if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
+      });
+      saveProductsState();
+
+      const invoiceNumber = "#" + String(invoices.length + 1).padStart(6, "0");
+      const newInvoice = {
+        id: "INV-" + Date.now(),
+        number: invoiceNumber,
+        date: new Date().toLocaleString("es-VE"),
+        cashier: activeCashier,
+        client: { ...selectedClient },
+        items: currentItems.map(i => ({
+          ...i,
+          precioBcvUnit: Number((i.precioUsd * bcvRate).toFixed(2))
+        })),
+        bcvRate,
+        subtotalUsd: calc.subtotalUsd,
+        discountEnabled: calc.discountEnabled,
+        discountType: calc.discountType,
+        discountPercentDisplay: calc.discountPercentDisplay,
+        discountUsd: calc.discountUsd,
+        taxableBaseUsd: calc.taxableBaseUsd,
+        ivaEnabled: calc.ivaEnabled,
+        ivaRate: calc.ivaRate,
+        ivaUsd: calc.ivaUsd,
+        totalUsd,
+        totalBs,
+        payments,
+        status: "EMITIDA",
+        reversalReason: ""
+      };
+
+      invoices.unshift(newInvoice);
+      localStorage.setItem(KEYS.INVOICES, JSON.stringify(invoices));
+      await writeInvoicesToGithub(`Emitir factura ${invoiceNumber} (${activeCashier}) en ${githubCfg.invoicesPath}`);
+      await writeInventoryToGithub(`Descontar inventario por factura ${invoiceNumber} en ${githubCfg.inventoryPath}`);
+      await saveLocalPcBackupNow(false);
+
+      showReceiptModal(newInvoice);
+      resetCurrentInvoice(false);
+      updateGlobalUI();
+      showToast(`¡${getInvoiceFileName(newInvoice)} emitida! Atendido por: ${activeCashier}`);
+    }
+
+    function resetCurrentInvoice(notify = true) {
+      currentItems = [];
+      clearSelectedClient();
+      document.getElementById("discount-toggle").checked = false;
+      toggleDiscountBox();
+      document.getElementById("iva-toggle").checked = false;
+      document.getElementById("iva-rate-input").value = "16";
+      document.getElementById("payment-amount-1").value = "";
+      document.getElementById("payment-ref-1").value = "";
+      document.getElementById("mixed-payment-toggle").checked = false;
+      toggleMixedPayment();
+      renderInvoiceTable();
+      recalculateTotals();
+      if (notify) showToast("Formulario de facturación reiniciado.");
+    }
+
+    function showReceiptModal(inv) {
+      activeReceiptInvoice = inv;
+      const docName = getInvoiceFileName(inv);
+      const area = document.getElementById("print-ticket-area");
+      const modalTitle = document.getElementById("receipt-modal-title");
+      const isAnnulled = inv.status === "REVERSADA";
+      const cashierName = inv.cashier || activeCashier || "NO REGISTRADO";
+
+      if (modalTitle) {
+        modalTitle.textContent = docName;
+      }
+
+      const subtotalUsd = Number(inv.subtotalUsd ?? inv.totalUsd ?? 0);
+      const hasDiscount = Boolean(inv.discountEnabled) && Number(inv.discountUsd || 0) > 0;
+      const discountUsd = Number(inv.discountUsd || 0);
+      const discountBs = discountUsd * inv.bcvRate;
+      const taxableBaseUsd = Number(inv.taxableBaseUsd ?? Math.max(0, subtotalUsd - discountUsd));
+      const hasIva = Boolean(inv.ivaEnabled) && Number(inv.ivaUsd || 0) > 0;
+      const ivaUsd = Number(inv.ivaUsd || 0);
+      const ivaBs = ivaUsd * inv.bcvRate;
+      const subtotalBs = subtotalUsd * inv.bcvRate;
+      const showBreakdown = hasDiscount || hasIva;
+
+      area.innerHTML = `
+        <div class="text-center border-b-2 border-dashed border-slate-300 pb-3">
+          <div class="font-display font-black text-xl uppercase text-brand-primary">HIERRO SAMMY, C.A</div>
+          <div class="text-[11px] font-bold text-slate-600">RIF: J-50055307-2 • Valencia, Edo. Carabobo</div>
+          <div class="mt-2 inline-block px-3 py-1 rounded-lg font-mono font-bold text-sm ${isAnnulled ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-900'}">
+            ${escapeHtml(docName.toUpperCase())} ${isAnnulled ? '(REVERSADA / ANULADA)' : ''}
+          </div>
+          <div class="text-[11px] text-slate-500 mt-1">Fecha: ${inv.date} | Tasa BCV: ${formatBs(inv.bcvRate)} Bs.</div>
+          <div class="text-xs font-bold text-brand-primary mt-1">Atendido por: <span class="uppercase">${escapeHtml(cashierName)}</span></div>
+        </div>
+
+        <div class="bg-brand-surface p-3 rounded-xl border border-slate-200 space-y-1">
+          <div><strong>Atendido por:</strong> <span class="uppercase">${escapeHtml(cashierName)}</span></div>
+          <div><strong>Cliente:</strong> ${escapeHtml(inv.client?.name || "")}</div>
+          <div><strong>Cédula / RIF:</strong> ${escapeHtml(inv.client?.doc || "")} ${inv.client?.phone ? `| <strong>Tel:</strong> ${escapeHtml(inv.client.phone)}` : ''}</div>
+          ${inv.client?.address ? `<div><strong>Dirección:</strong> ${escapeHtml(inv.client.address)}</div>` : ''}
+        </div>
+
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="border-b border-slate-300 text-slate-600 uppercase">
+              <th class="py-1.5">Cant.</th>
+              <th class="py-1.5">Descripción</th>
+              <th class="py-1.5 text-right">Bs.</th>
+              <th class="py-1.5 text-right">USD</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${(inv.items || []).map(i => `
+              <tr>
+                <td class="py-1.5 font-bold">${i.qty}</td>
+                <td class="py-1.5">[${escapeHtml(i.codigo)}] ${escapeHtml(i.nombre)}</td>
+                <td class="py-1.5 text-right">${formatBs((i.precioBcvUnit || i.precioUsd * inv.bcvRate) * i.qty)}</td>
+                <td class="py-1.5 text-right font-bold">$${(i.precioUsd * i.qty).toFixed(2)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+
+        <div class="border-t-2 border-dashed border-slate-300 pt-3 space-y-1 text-right">
+          ${showBreakdown ? `
+            <div class="text-xs text-slate-600">
+              Subtotal: <strong>$${subtotalUsd.toFixed(2)}</strong> (Bs. ${formatBs(subtotalBs)})
+            </div>
+          ` : ''}
+          ${hasDiscount ? `
+            <div class="text-xs text-amber-800 font-bold">
+              Descuento ${inv.discountType === "PERCENT" ? `(${inv.discountPercentDisplay}%)` : ""}: <strong>-$${discountUsd.toFixed(2)}</strong> (-Bs. ${formatBs(discountBs)})
+            </div>
+            <div class="text-xs text-slate-700 font-semibold">
+              Base Imponible: <strong>$${taxableBaseUsd.toFixed(2)}</strong> (Bs. ${formatBs(taxableBaseUsd * inv.bcvRate)})
+            </div>
+          ` : ''}
+          ${hasIva ? `
+            <div class="text-xs text-brand-secondary font-bold">
+              IVA (${inv.ivaRate}%): <strong>+$${ivaUsd.toFixed(2)}</strong> (+Bs. ${formatBs(ivaBs)})
+            </div>
+          ` : ''}
+          <div class="text-sm font-extrabold pt-1">TOTAL BOLÍVARES (BCV): Bs. ${formatBs(inv.totalBs)}</div>
+          <div class="text-lg font-display font-black text-brand-primary">TOTAL DIVISAS: $${Number(inv.totalUsd).toFixed(2)}</div>
+        </div>
+
+        <div class="bg-brand-surface p-2.5 rounded-xl border border-slate-200 text-[11px]">
+          <div class="font-bold uppercase text-slate-600 mb-1">Forma(s) de Pago:</div>
+          ${(inv.payments || []).map(p => `
+            <div>• ${escapeHtml(p.method)}: <strong>${Number(p.amount || 0).toLocaleString("es-VE", { minimumFractionDigits: 2 })}</strong> ${p.ref ? `(Ref: ${escapeHtml(p.ref)})` : ''}</div>
+          `).join("")}
+        </div>
+
+        <div class="pt-10 pb-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="flex flex-col items-center">
+            <div class="w-48 border-t border-slate-800 text-center pt-1.5 text-[11px] font-bold text-slate-800 uppercase">
+              Atendido por
+            </div>
+            <div class="text-[10px] font-bold text-slate-700 uppercase mt-0.5">
+              ${escapeHtml(cashierName)}
+            </div>
+          </div>
+          <div class="flex flex-col items-center">
+            <div class="w-48 border-t border-slate-800 text-center pt-1.5 text-[11px] font-bold text-slate-800 uppercase">
+              Firma del Cliente
+            </div>
+            <div class="text-[10px] text-slate-500 mt-0.5">
+              ${escapeHtml(inv.client?.name || "")} • ${escapeHtml(inv.client?.doc || "")}
+            </div>
+          </div>
+        </div>
+
+        ${isAnnulled ? `<div class="bg-red-50 border border-red-300 text-red-700 p-2.5 rounded-xl font-bold">Motivo de reverso: ${escapeHtml(inv.reversalReason)}</div>` : ''}
+      `;
+
+      document.getElementById("receipt-modal").classList.remove("hidden");
+    }
+
+    function printInvoiceReceipt() {
+      const targetName = activeReceiptInvoice ? getInvoiceFileName(activeReceiptInvoice) : BASE_TITLE;
+      document.title = targetName;
+      window.print();
+      setTimeout(() => {
+        document.title = BASE_TITLE;
+      }, 500);
+    }
+
+    function closeReceiptModal() {
+      activeReceiptInvoice = null;
+      document.title = BASE_TITLE;
+      document.getElementById("receipt-modal").classList.add("hidden");
+    }
+
+    function getSupervisorPin() {
+      return localStorage.getItem(KEYS.PIN) || "1234";
+    }
+
+    function openReversalAuthModal() {
+      if (isReversalUnlocked) {
+        switchTab("reversals");
+        return;
+      }
+      document.getElementById("reversal-pin-input").value = "";
+      document.getElementById("reversal-auth-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("reversal-pin-input").focus(), 100);
+    }
+
+    function closeReversalAuthModal() {
+      document.getElementById("reversal-auth-modal").classList.add("hidden");
+    }
+
+    function verifyReversalPin(event) {
+      event.preventDefault();
+      if (document.getElementById("reversal-pin-input").value === getSupervisorPin()) {
+        isReversalUnlocked = true;
+        closeReversalAuthModal();
+        switchTab("reversals");
+        showToast("Acceso concedido al módulo de devoluciones.");
+      } else {
+        showToast("Clave incorrecta. Intenta nuevamente.", "error");
+        document.getElementById("reversal-pin-input").value = "";
+        document.getElementById("reversal-pin-input").focus();
+      }
+    }
+
+    function lockReversalModule() {
+      isReversalUnlocked = false;
+      switchTab("billing");
+      showToast("Módulo de devoluciones bloqueado.");
+    }
+
+    function openChangePinModal() {
+      document.getElementById("new-pin-input").value = "";
+      document.getElementById("change-pin-modal").classList.remove("hidden");
+    }
+
+    function closeChangePinModal() {
+      document.getElementById("change-pin-modal").classList.add("hidden");
+    }
+
+    function saveNewPin(event) {
+      event.preventDefault();
+      const nextPin = document.getElementById("new-pin-input").value.trim();
+      if (nextPin.length < 4) return;
+      localStorage.setItem(KEYS.PIN, nextPin);
+      closeChangePinModal();
+      showToast("Clave de supervisor actualizada correctamente.");
+    }
+
+    function renderInvoiceHistory() {
+      const query = (document.getElementById("invoice-history-search").value || "").trim().toLowerCase();
+      const tbody = document.getElementById("invoices-history-tbody");
+
+      const filtered = invoices.filter(inv =>
+        inv.number.toLowerCase().includes(query) ||
+        (inv.cashier || "").toLowerCase().includes(query) ||
+        (inv.client?.doc || "").toLowerCase().includes(query) ||
+        (inv.client?.name || "").toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No hay facturas registradas que coincidan con la búsqueda.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(inv => {
+        const isReversed = inv.status === "REVERSADA";
+        return `
+          <tr class="${isReversed ? 'bg-red-50/60' : 'hover:bg-slate-50'}">
+            <td class="py-2.5 px-3 font-mono font-extrabold text-brand-primary">${inv.number}</td>
+            <td class="py-2.5 px-3 text-slate-600">${inv.date}</td>
+            <td class="py-2.5 px-3 font-bold uppercase text-brand-secondary">${escapeHtml(inv.cashier || "NO REGISTRADO")}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold uppercase text-slate-900">${escapeHtml(inv.client?.name || "")}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(inv.client?.doc || "")}</div>
+            </td>
+            <td class="py-2.5 px-3 text-right font-display font-black text-sm">$${Number(inv.totalUsd).toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-slate-700">Bs. ${formatBs(inv.totalBs)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2.5 py-0.5 rounded-full font-extrabold text-[10px] uppercase ${isReversed ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}">
+                ${inv.status}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <div class="flex items-center justify-center gap-1.5">
+                <button onclick="viewInvoiceById('${inv.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
+                  Ver / PDF
+                </button>
+                ${isReversed ? '' : `
+                  <button onclick="promptReversal('${inv.id}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
+                    Reversar
+                  </button>
+                `}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function viewInvoiceById(id) {
+      const inv = invoices.find(i => i.id === id);
+      if (inv) showReceiptModal(inv);
+    }
+
+    function promptReversal(id) {
+      const inv = invoices.find(i => i.id === id);
+      if (!inv || inv.status === "REVERSADA") return;
+
+      document.getElementById("reversal-target-id").value = inv.id;
+      document.getElementById("reversal-target-summary").textContent =
+        `¿Confirmas reversar la factura ${inv.number} (atendida por ${inv.cashier || "NO REGISTRADO"}) del cliente ${inv.client?.name || ""} por $${Number(inv.totalUsd).toFixed(2)}? Los productos volverán al stock y se actualizará ${githubCfg.invoicesPath}.`;
+      document.getElementById("reversal-reason-input").value = "";
+      document.getElementById("confirm-reversal-modal").classList.remove("hidden");
+    }
+
+    function closeConfirmReversalModal() {
+      document.getElementById("confirm-reversal-modal").classList.add("hidden");
+    }
+
+    async function executeInvoiceReversal(event) {
+      event.preventDefault();
+      const id = document.getElementById("reversal-target-id").value;
+      const reason = document.getElementById("reversal-reason-input").value.trim();
+      const inv = invoices.find(i => i.id === id);
+      if (!inv || inv.status === "REVERSADA") return;
+
+      await syncInventoryFromGithub(false);
+      (inv.items || []).forEach(item => {
+        const prod = products.find(p => p.codigo === item.codigo);
+        if (prod) prod.stock += item.qty;
+      });
+      saveProductsState();
+
+      inv.status = "REVERSADA";
+      inv.reversalReason = reason;
+      inv.reversedAt = new Date().toLocaleString("es-VE");
+      inv.reversedBy = activeCashier || "SUPERVISOR";
+
+      localStorage.setItem(KEYS.INVOICES, JSON.stringify(invoices));
+      await writeInvoicesToGithub(`Reversar factura ${inv.number} en ${githubCfg.invoicesPath}`);
+      await writeInventoryToGithub(`Reintegrar inventario por reverso de factura ${inv.number} en ${githubCfg.inventoryPath}`);
+      await saveLocalPcBackupNow(false);
+
+      closeConfirmReversalModal();
+      renderInvoiceHistory();
+      renderInvoicesDatabase();
+      updateGlobalUI();
+      showToast(`Factura ${inv.number} reversada y stock reintegrado.`);
+    }
+
+    function openRateModal() {
+      document.getElementById("manual-rate-input").value = bcvRate;
+      document.getElementById("rate-modal").classList.remove("hidden");
+    }
+
+    function closeRateModal() {
+      document.getElementById("rate-modal").classList.add("hidden");
+    }
+
+    function saveManualRate(event) {
+      event.preventDefault();
+      const val = parseFloat(document.getElementById("manual-rate-input").value);
+      if (val > 0) {
+        bcvRate = Number(val.toFixed(4));
+        localStorage.setItem(KEYS.CONFIG, JSON.stringify({ bcvRate }));
+        updateGlobalUI();
+        recalculateTotals();
+        closeRateModal();
+        showToast(`Tasa BCV actualizada a ${formatBs(bcvRate)} Bs.`);
+      }
+    }
+
+    function formatBs(num) {
+      return Number(num || 0).toLocaleString("es-VE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = type === "error"
+        ? "bg-red-600 text-white"
+        : "bg-brand-primary text-white border border-white/15";
+
+      toast.className = `toast-anim pointer-events-auto ${styles} px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2 max-w-sm`;
+      toast.innerHTML = `<span>${type === "error" ? "⚠️" : "✔"}</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3600);
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#client-search-input") && !e.target.closest("#client-dropdown")) {
+        document.getElementById("client-dropdown").classList.add("hidden");
+      }
+      if (!e.target.closest("#product-search-input") && !e.target.closest("#product-dropdown")) {
+        document.getElementById("product-dropdown").classList.add("hidden");
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", initBillingSystem);
+  </script>
+</body>
+</html>

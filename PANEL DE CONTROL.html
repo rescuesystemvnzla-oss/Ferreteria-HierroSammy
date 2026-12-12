@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Control | Hierro Sammy, C.A</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/8ncqcdGg/Logo-White.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Barlow', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              primary: '#0B2545',
+              secondary: '#134074',
+              accent: '#FF6B00',
+              accentHover: '#E05E00',
+              surface: '#F4F6F9',
+              dark: '#08182B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Barlow', 'sans-serif';
+    }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-anim {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    /* Scrollbar limpio para tabla */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BARRA SUPERIOR CORPORATIVA Y CONTROL DE TASA BCV -->
+  <header class="bg-brand-dark text-white border-b-4 border-brand-accent sticky top-0 z-40 shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-4">
+      
+      <!-- Identidad -->
+      <div class="flex items-center justify-between w-full lg:w-auto">
+        <div class="flex items-center gap-3">
+          <div class="bg-white p-1.5 rounded-xl shadow-md">
+            <img
+              src="https://i.ibb.co/9kJ1CHYC/logo-transparete.png"
+              onerror="this.src='IMG/logo.png'"
+              alt="Logo Hierro Sammy"
+              class="h-10 w-auto object-contain"
+            />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-display font-black text-2xl tracking-tight uppercase leading-none">
+                Hierro Sammy, <span class="text-brand-accent">C.A</span>
+              </h1>
+              <span class="bg-brand-accent/20 text-brand-accent border border-brand-accent/40 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">
+                Admin CMS
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5">
+              Panel de Control de Inventario y Catálogo Web • RIF: J-50055307-2
+            </p>
+          </div>
+        </div>
+
+        <a href="https://rescuesystemvnzla-oss.github.io/Ferreteria-HierroSammy/" target="_blank" rel="noopener noreferrer" class="lg:hidden bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/15 transition">
+          Catalogo web ↗
+        </a>
+      </div>
+
+      <!-- Control Global de Tasa BCV -->
+      <div class="w-full lg:w-auto bg-brand-primary border border-white/15 rounded-2xl p-2.5 px-4 flex flex-wrap items-center justify-between sm:justify-center gap-2.5 shadow-inner">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <label for="global-bcv-input" class="text-xs font-bold uppercase tracking-wider text-slate-300">
+            Tasa BCV (Bs./$):
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            type="number"
+            id="global-bcv-input"
+            step="0.01"
+            min="0"
+            placeholder="0.00"
+            class="w-28 bg-white text-brand-dark font-display font-black text-lg px-3 py-1 rounded-xl border-2 border-brand-accent focus:outline-none text-right"
+          />
+          <button
+            onclick="applyGlobalBcvRate()"
+            class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold text-xs uppercase px-3.5 py-2 rounded-xl transition shadow-md cursor-pointer"
+          >
+            Aplicar a Todo
+          </button>
+          <a
+            href="https://www.bcv.org.ve/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Consultar tasa oficial en el sitio web del Banco Central de Venezuela"
+            class="bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-300/30 font-bold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5"
+          >
+            <span>Consultar BCV</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Acceso Rápido al Catálogo Público -->
+      <div class="hidden lg:flex items-center gap-2.5">
+        <button
+          onclick="openGithubModal()"
+          class="bg-white/10 hover:bg-white/15 text-white border border-white/15 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <span>Config. GitHub</span>
+        </button>
+
+        <a
+          href="https://rescuesystemvnzla-oss.github.io/Ferreteria-HierroSammy/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-brand-secondary hover:bg-blue-800 text-white border border-white/15 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
+        >
+          <span>Catalogo web</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA DE FLUJO DE DATOS (LOCAL + GITHUB) -->
+  <section class="max-w-7xl w-full mx-auto px-4 pt-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        
+        <!-- Estado de Conexión / Archivo Activo -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div id="source-badge-icon" class="w-10 h-10 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-lg shrink-0">
+            📂
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-primary">Fuente Activa:</span>
+              <span id="active-source-label" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">
+                Inicializando...
+              </span>
+              <span id="unsaved-indicator" class="hidden text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full animate-pulse">
+                ● Cambios sin guardar
+              </span>
+            </div>
+            <p id="active-source-detail" class="text-xs text-slate-500 mt-0.5">
+              Sincroniza localmente con <strong>Inventario.csv</strong> y carpeta <strong>IMG/</strong> o publica directo en GitHub.
+            </p>
+          </div>
+        </div>
+
+        <!-- Botones de Acción Local & GitHub -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Flujo Local -->
+          <button
+            onclick="openLocalCsvFile()"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+            title="Seleccionar Inventario.csv desde tu equipo"
+          >
+            <span>📂 Abrir Inventario.csv</span>
+          </button>
+
+          <button
+            onclick="connectLocalImgFolder()"
+            id="btn-connect-img-dir"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+            title="Vincular carpeta IMG para guardar fotos automáticamente"
+          >
+            <span>🖼️ Vincular Carpeta IMG</span>
+          </button>
+
+          <div class="hidden sm:block h-6 w-px bg-slate-200 mx-1"></div>
+
+          <!-- Flujo GitHub + Guardar en Local con Selector de Carpeta -->
+          <button
+            onclick="loadFromGithub()"
+            class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>☁️ Cargar GitHub</span>
+          </button>
+
+          <button
+            onclick="publishToGithub()"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition shadow-md flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>🚀 Actualizar inventario</span>
+          </button>
+
+          <!-- Botón Guardar en local al lado de Actualizar inventario -->
+          <div class="inline-flex items-center gap-1">
+            <button
+              onclick="saveInLocalFolder()"
+              id="btn-save-local-folder"
+              class="bg-brand-primary hover:bg-brand-secondary text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition shadow-md flex items-center gap-1.5 cursor-pointer"
+              title="Seleccionar carpeta y guardar Inventario.csv localmente"
+            >
+              <span>💾 Guardar en local</span>
+            </button>
+            <button
+              onclick="selectLocalCsvFolder(true)"
+              id="btn-change-local-folder"
+              class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs px-2.5 py-2.5 rounded-xl transition cursor-pointer"
+              title="Ajustar / cambiar carpeta destino para Inventario.csv"
+            >
+              📁
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TARJETAS KPI EN TIEMPO REAL -->
+  <section class="max-w-7xl w-full mx-auto px-4 pt-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold uppercase text-slate-400">Total Productos</div>
+          <div id="kpi-total" class="font-display font-black text-3xl text-brand-primary mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5"><span id="kpi-categories">0</span> categorías activas</div>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center text-xl">📦</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold uppercase text-slate-400">En Existencia</div>
+          <div id="kpi-in-stock" class="font-display font-black text-3xl text-emerald-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5"><span id="kpi-total-units">0</span> unidades totales</div>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">✅</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold uppercase text-slate-400">Agotados / Bajo (&lt;5)</div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-out-stock" class="font-display font-black text-3xl text-red-600">0</span>
+            <span class="text-xs font-bold text-amber-600">/ <span id="kpi-low-stock">0</span> bajos</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Requieren reposición</div>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-xl">⚠️</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold uppercase text-slate-400">Valor Inventario</div>
+          <div id="kpi-value-usd" class="font-display font-black text-2xl text-brand-primary mt-1">$0.00</div>
+          <div id="kpi-value-bs" class="text-[11px] font-bold text-slate-500 mt-0.5">Bs. 0,00</div>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-orange-50 text-brand-accent flex items-center justify-center text-xl">💰</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL: CONTROLES CRUD Y TABLA DE PRODUCTOS -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    
+    <!-- Barra de Herramientas y Filtros -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-2xs space-y-4">
+      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        
+        <!-- Buscador -->
+        <div class="relative flex-1 max-w-xl">
+          <input
+            type="text"
+            id="admin-search"
+            oninput="renderTable()"
+            placeholder="Buscar por SKU, nombre, categoría o descripción..."
+            class="w-full bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 pl-10 pr-9 py-2.5 rounded-xl text-sm font-medium focus:outline-none focus:border-brand-primary focus:bg-white"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <button id="btn-clear-search" onclick="clearAdminSearch()" class="hidden absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+        </div>
+
+        <!-- Botones Principales de Creación y Utilidades -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            onclick="exportJsonBackup()"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl border border-slate-300 transition cursor-pointer"
+          >
+            ⬇ Respaldo JSON
+          </button>
+
+          <button
+            onclick="openProductModal()"
+            class="bg-brand-accent hover:bg-brand-accentHover text-white font-extrabold text-xs uppercase px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer"
+          >
+            <span class="text-base leading-none">+</span>
+            <span>Nuevo Producto</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtros Secundarios -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="filter-category" onchange="renderTable()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-brand-primary">
+            <option value="TODOS">Categoría: Todas</option>
+          </select>
+
+          <select id="filter-stock" onchange="renderTable()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-brand-primary">
+            <option value="ALL">Estado: Todos</option>
+            <option value="AVAILABLE">Disponibles (&gt; 0)</option>
+            <option value="LOW">Stock Bajo (1 - 4)</option>
+            <option value="OUT">Agotados (0)</option>
+          </select>
+
+          <select id="sort-products" onchange="renderTable()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-brand-primary">
+            <option value="DEFAULT">Orden: Original CSV</option>
+            <option value="SKU_ASC">SKU: A - Z</option>
+            <option value="NAME_ASC">Nombre: A - Z</option>
+            <option value="STOCK_ASC">Stock: Menor a Mayor</option>
+            <option value="PRICE_DESC">Precio: Mayor a Menor</option>
+          </select>
+        </div>
+
+        <div class="text-xs font-semibold text-slate-500">
+          Mostrando <strong id="table-count-label" class="text-brand-primary">0</strong> productos
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA ADMINISTRATIVA -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-brand-primary text-white text-[11px] uppercase tracking-wider">
+              <th class="py-3.5 px-4 font-bold">Img</th>
+              <th class="py-3.5 px-3 font-bold">SKU / Código</th>
+              <th class="py-3.5 px-3 font-bold">Producto y Descripción</th>
+              <th class="py-3.5 px-3 font-bold">Categoría</th>
+              <th class="py-3.5 px-3 font-bold text-center">Stock Rápido</th>
+              <th class="py-3.5 px-3 font-bold text-right">Precio USD ($)</th>
+              <th class="py-3.5 px-3 font-bold text-right">Precio Bs.</th>
+              <th class="py-3.5 px-4 font-bold text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="products-tbody" class="divide-y divide-slate-200 text-sm">
+            <!-- Renderizado dinámico -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Estado Vacío -->
+      <div id="table-empty-state" class="hidden p-12 text-center">
+        <div class="text-4xl mb-2">📋</div>
+        <h3 class="font-display font-black text-xl uppercase text-brand-primary">No hay productos para mostrar</h3>
+        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-4">
+          Abre tu archivo <strong>Inventario.csv</strong> local, cárgalo desde <strong>GitHub</strong> o agrega un nuevo producto manualmente.
+        </p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button onclick="openLocalCsvFile()" class="bg-brand-primary text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+            📂 Abrir Inventario.csv
+          </button>
+          <button onclick="openProductModal()" class="bg-brand-accent text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+            + Crear Primer Producto
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: CREAR / EDITAR PRODUCTO + GESTIÓN DE IMAGEN POR SKU + VISTA PREVIA -->
+  <div id="product-form-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto">
+      
+      <!-- Header Modal -->
+      <div class="bg-brand-primary text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h2 id="modal-form-title" class="font-display font-black text-2xl uppercase tracking-wide">
+            Nuevo Producto
+          </h2>
+          <p class="text-xs text-slate-300">Los cambios actualizarán el inventario local y GitHub automáticamente</p>
+        </div>
+        <button onclick="closeProductModal()" class="bg-white/10 hover:bg-white/20 text-white w-9 h-9 rounded-xl font-bold transition cursor-pointer">✕</button>
+      </div>
+
+      <!-- Cuerpo Modal: Formulario + Vista Previa en Vivo -->
+      <form id="product-form" onsubmit="handleProductSubmit(event)" class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <input type="hidden" id="edit-original-sku" value="" />
+
+        <!-- Columna Izquierda: Campos del Producto (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
+                Código / SKU <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="field-sku"
+                required
+                oninput="onSkuOrFieldChange()"
+                placeholder="Ej: CAB-001"
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold uppercase focus:outline-none focus:border-brand-primary"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
+                Categoría <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="field-category"
+                list="category-suggestions"
+                required
+                oninput="updateLiveCardPreview()"
+                placeholder="Ej: ACEROS, HERRAMIENTAS..."
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold uppercase focus:outline-none focus:border-brand-primary"
+              />
+              <datalist id="category-suggestions"></datalist>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
+              Nombre del Producto <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="field-name"
+              required
+              oninput="updateLiveCardPreview()"
+              placeholder="Ej: Cabilla Estriada 3/8 x 6 Metros"
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-brand-primary"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
+              Descripción / Especificaciones
+            </label>
+            <textarea
+              id="field-desc"
+              rows="2"
+              oninput="updateLiveCardPreview()"
+              placeholder="Detalles técnicos, medidas, calibre, marca..."
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-brand-primary"
+            ></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
+                Stock (Unid.) <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                id="field-stock"
+                min="0"
+                step="1"
+                required
+                oninput="updateLiveCardPreview()"
+                value="0"
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-brand-primary"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
+                Precio USD ($) <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                id="field-usd"
+                min="0"
+                step="0.01"
+                required
+                oninput="syncModalBsPrice()"
+                placeholder="0.00"
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-brand-primary focus:outline-none focus:border-brand-primary"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
+                Precio Bs. (Auto)
+              </label>
+              <input
+                type="text"
+                id="field-bs-readonly"
+                readonly
+                value="Bs. 0,00"
+                class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <!-- Gestión de Imagen y Renombrado Automático por SKU -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold uppercase text-brand-primary">
+                Imagen del Producto (Renombrada por SKU)
+              </label>
+              <span id="renamed-file-badge" class="text-[11px] font-mono font-bold bg-brand-primary/10 text-brand-primary px-2 py-0.5 rounded">
+                IMG/SKU.jpg
+              </span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <label class="flex-1 bg-white hover:bg-slate-100 border-2 border-dashed border-slate-300 hover:border-brand-accent rounded-xl px-4 py-2.5 text-center cursor-pointer transition">
+                <span class="text-xs font-bold text-slate-700">📁 Seleccionar Imagen desde PC</span>
+                <input
+                  type="file"
+                  id="field-image-file"
+                  accept="image/*"
+                  onchange="handleImageFileSelect(event)"
+                  class="hidden"
+                />
+              </label>
+
+              <input
+                type="text"
+                id="field-photo-path"
+                oninput="updateLiveCardPreview()"
+                placeholder="Ruta o URL (Ej: IMG/CAB-001.jpg)"
+                class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono focus:outline-none focus:border-brand-primary"
+              />
+            </div>
+
+            <!-- Acciones directas para el archivo de imagen recién seleccionado -->
+            <div id="pending-image-actions" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+              <span class="text-[11px] font-semibold text-emerald-700">
+                ✔ Imagen lista como <strong id="pending-image-filename">SKU.jpg</strong>
+              </span>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="savePendingImageLocally()"
+                  class="bg-brand-primary hover:bg-brand-secondary text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                >
+                  💾 Guardar en IMG/
+                </button>
+                <button
+                  type="button"
+                  onclick="uploadPendingImageToGithub()"
+                  class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                >
+                  ☁️ Subir a GitHub (img/)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Vista Previa Exacta como en index.html (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between bg-brand-surface rounded-2xl p-4 border border-slate-200">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                Vista Previa en Catálogo (index.html)
+              </span>
+              <span class="text-[10px] font-bold bg-white border border-slate-200 px-2 py-0.5 rounded-full text-slate-600">
+                En vivo
+              </span>
+            </div>
+
+            <!-- Réplica de Tarjeta de Producto de index.html -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-md flex flex-col overflow-hidden max-w-xs mx-auto">
+              <div class="px-3.5 pt-3 pb-2 flex items-center justify-between">
+                <span id="preview-sku" class="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">SKU-001</span>
+                <span id="preview-stock-badge" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">Disponible (0)</span>
+              </div>
+
+              <div class="h-44 bg-white px-4 py-2 flex items-center justify-center overflow-hidden">
+                <img id="preview-img" src="" alt="Vista previa" class="max-h-full max-w-full object-contain" />
+              </div>
+
+              <div class="p-4 pt-2 flex-1 flex flex-col border-t border-slate-100">
+                <div id="preview-category" class="text-[10px] font-bold uppercase tracking-wider text-brand-secondary mb-1">CATEGORÍA</div>
+                <h4 id="preview-name" class="font-bold text-sm text-slate-900 leading-snug mb-1.5 line-clamp-2">
+                  Nombre del Producto
+                </h4>
+                <p id="preview-desc" class="text-xs text-slate-500 line-clamp-2 mb-3">
+                  Especificaciones del artículo...
+                </p>
+
+                <div class="bg-brand-surface rounded-xl p-2.5 border border-slate-200/70">
+                  <div class="flex items-baseline justify-between">
+                    <span id="preview-usd" class="font-display font-black text-2xl text-brand-primary">$0.00</span>
+                    <span id="preview-bs" class="text-xs font-bold text-slate-500">Bs. 0,00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botones Guardar / Cancelar del Modal -->
+          <div class="flex items-center justify-end gap-2.5 pt-5 mt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onclick="closeProductModal()"
+              class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs uppercase px-4 py-3 rounded-xl transition cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              id="btn-submit-product"
+              class="bg-brand-accent hover:bg-brand-accentHover text-white font-extrabold text-xs uppercase px-6 py-3 rounded-xl shadow-md transition cursor-pointer"
+            >
+              ✔ Guardar Producto
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN DE GITHUB API -->
+  <div id="github-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-brand-dark text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-black text-xl uppercase">Sincronización GitHub</h3>
+          <p class="text-xs text-slate-400">Publicación directa en repositorio oficial</p>
+        </div>
+        <button onclick="closeGithubModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Usuario / Organización</label>
+            <input type="text" id="gh-owner" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Repositorio</label>
+            <input type="text" id="gh-repo" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Rama (Branch)</label>
+            <input type="text" id="gh-branch" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Archivo CSV</label>
+            <input type="text" id="gh-csv-path" value="Inventario.csv" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
+            Personal Access Token (PAT) de GitHub
+          </label>
+          <input
+            type="password"
+            id="gh-token"
+            placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:border-brand-primary"
+          />
+          <p class="text-[11px] text-slate-500 mt-1">
+            Se guarda localmente en tu navegador (<code>localStorage</code>). Requiere permiso <code>repo</code> o <code>contents: write</code>.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button onclick="closeGithubModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
+            Cerrar
+          </button>
+          <button onclick="saveGithubSettings()" class="bg-brand-primary hover:bg-brand-secondary text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">
+            Guardar Configuración
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN confirm() NATIVO) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-lg">⚠️</div>
+        <div>
+          <h3 id="confirm-title" class="font-display font-black text-xl uppercase text-brand-primary">Confirmar Acción</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 mt-0.5">¿Estás seguro de continuar?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
+          Cancelar
+        </button>
+        <button id="confirm-accept-btn" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">
+          Sí, Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VISTA AMPLIADA Y DETALLE DE PRODUCTO AL HACER CLIC EN LA FOTO -->
+  <div id="image-detail-modal" onclick="if (event.target === this) closeImageDetailModal()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-fadeIn">
+      <!-- Encabezado Modal -->
+      <div class="bg-brand-primary text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="detail-modal-sku" class="bg-brand-accent text-white font-mono font-extrabold text-xs px-2.5 py-0.5 rounded-md uppercase">SKU</span>
+          <span id="detail-modal-category" class="text-xs text-slate-200 font-bold uppercase tracking-wider">CATEGORÍA</span>
+        </div>
+        <button onclick="closeImageDetailModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold transition cursor-pointer" title="Cerrar (Esc)">✕</button>
+      </div>
+
+      <!-- Contenido Principal -->
+      <div class="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <!-- Imagen en Gran Formato -->
+        <div class="md:col-span-6 bg-slate-50 rounded-2xl p-5 flex items-center justify-center border border-slate-200 h-72 sm:h-80">
+          <img
+            id="detail-modal-img"
+            src=""
+            alt="Vista ampliada del producto"
+            class="max-h-full max-w-full object-contain drop-shadow-xs"
+          />
+        </div>
+
+        <!-- Información Detallada -->
+        <div class="md:col-span-6 space-y-4">
+          <div>
+            <span id="detail-modal-stock-badge" class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-md uppercase mb-2">
+              Disponible
+            </span>
+            <h3 id="detail-modal-name" class="font-display font-black text-2xl sm:text-3xl text-brand-primary uppercase leading-tight">
+              Nombre del Producto
+            </h3>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+              Descripción y Especificaciones
+            </div>
+            <p id="detail-modal-desc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line max-h-40 overflow-y-auto">
+              Sin descripción registrada.
+            </p>
+          </div>
+
+          <div class="bg-brand-surface rounded-xl p-3.5 flex items-center justify-between border border-slate-200">
+            <div>
+              <div class="text-[10px] text-slate-500 uppercase font-extrabold">Precio Divisas</div>
+              <div id="detail-modal-usd" class="font-display font-black text-2xl text-brand-primary">$0.00</div>
+            </div>
+            <div class="text-right border-l border-slate-300 pl-4">
+              <div class="text-[10px] text-slate-500 uppercase font-extrabold">Precio Bolívares</div>
+              <div id="detail-modal-bs" class="font-display font-extrabold text-xl text-slate-800">Bs. 0,00</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button
+              id="detail-modal-edit-btn"
+              class="bg-brand-primary hover:bg-brand-secondary text-white font-bold text-xs uppercase px-4 py-2.5 rounded-xl transition cursor-pointer"
+            >
+              ✏️ Editar Producto
+            </button>
+            <button
+              onclick="closeImageDetailModal()"
+              class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs uppercase px-5 py-2.5 rounded-xl transition cursor-pointer"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // ESTADO CENTRAL DE LA APLICACIÓN (100% COMPATIBLE CON index.html)
+    // =========================================================================
+    let state = {
+      tasaCambio: 0,
+      productos: [],
+      hasUnsavedChanges: false,
+      sourceMode: "AUTO", // AUTO | LOCAL | GITHUB
+      localFileHandle: null,
+      localCsvDirHandle: null, // Carpeta elegida por el usuario para guardar Inventario.csv
+      localImgDirHandle: null,
+      githubSha: null,
+      inMemoryImages: {}, // { SKU: dataURL } para previsualización instantánea de fotos recién subidas
+      pendingImage: null   // { file, dataUrl, base64, ext, renamedFileName }
+    };
+
+    const GITHUB_STORAGE_KEY = "hierro_sammy_github_cfg";
+    let githubConfig = {
+      owner: "rescuesystemvnzla-oss",
+      repo: "Ferreteria-Hierro-Sammy",
+      branch: "main",
+      csvPath: "Inventario.csv",
+      token: ""
+    };
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    async function initAdminPanel() {
+      loadGithubSettingsFromStorage();
+      await autoLoadInitialCsv();
+      refreshAllUI();
+
+      // Permitir cerrar la ventana modal de detalle con la tecla Escape
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeImageDetailModal();
+        }
+      });
+    }
+
+    async function autoLoadInitialCsv() {
+      const localCandidates = [
+        `./Inventario.csv?v=${Date.now()}`,
+        `Inventario.csv?v=${Date.now()}`,
+        `../Inventario.csv?v=${Date.now()}`
+      ];
+
+      for (const url of localCandidates) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (res.ok) {
+            const text = await res.text();
+            if (text && text.trim().length > 0) {
+              parseCsvText(text);
+              setSourceStatus("LOCAL", "Inventario.csv (Carpeta Local)", "Cargado automáticamente desde el directorio del proyecto.");
+              return;
+            }
+          }
+        } catch (e) { /* Continuar con respaldo GitHub */ }
+      }
+
+      // Intentar respaldo desde GitHub si se abrió con file://
+      await loadFromGithub(true);
+    }
+
+    function setSourceStatus(mode, label, detail) {
+      state.sourceMode = mode;
+      document.getElementById("active-source-label").textContent = label;
+      document.getElementById("active-source-detail").textContent = detail;
+      document.getElementById("source-badge-icon").textContent = mode === "GITHUB" ? "☁️" : "📂";
+    }
+
+    function markUnsaved(flag = true) {
+      state.hasUnsavedChanges = flag;
+      document.getElementById("unsaved-indicator").classList.toggle("hidden", !flag);
+    }
+
+    // =========================================================================
+    // PARSER Y GENERADOR DE Inventario.csv (FORMATO EXACTO DE index.html)
+    // =========================================================================
+    function parseNumericValue(rawStr) {
+      if (rawStr === undefined || rawStr === null) return 0;
+      let cleaned = String(rawStr).replace(/[^\d.,-]/g, "").trim();
+      if (!cleaned) return 0;
+      if (cleaned.includes(".") && cleaned.includes(",")) {
+        cleaned = cleaned.lastIndexOf(",") > cleaned.lastIndexOf(".")
+          ? cleaned.replace(/\./g, "").replace(",", ".")
+          : cleaned.replace(/,/g, "");
+      } else if (cleaned.includes(",")) {
+        cleaned = cleaned.replace(",", ".");
+      }
+      const num = parseFloat(cleaned);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function normalizeHeader(str) {
+      return String(str || "")
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function parseCsvText(text) {
+      const cleanText = text.replace(/^\uFEFF/, "");
+      const firstLine = cleanText.split(/\r?\n/)[0] || "";
+      const delimiter = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ";" : ",";
+
+      const rows = [];
+      let currentRow = [];
+      let currentField = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const char = cleanText[i];
+        const nextChar = cleanText[i + 1];
+        if (char === '"') {
+          if (inQuotes && nextChar === '"') { currentField += '"'; i++; }
+          else { inQuotes = !inQuotes; }
+        } else if (char === delimiter && !inQuotes) {
+          currentRow.push(currentField.trim());
+          currentField = "";
+        } else if ((char === '\r' || char === '\n') && !inQuotes) {
+          if (char === '\r' && nextChar === '\n') i++;
+          currentRow.push(currentField.trim());
+          if (currentRow.length > 1 || currentRow[0] !== "") rows.push(currentRow);
+          currentRow = [];
+          currentField = "";
+        } else {
+          currentField += char;
+        }
+      }
+      if (currentField !== "" || currentRow.length > 0) {
+        currentRow.push(currentField.trim());
+        rows.push(currentRow);
+      }
+
+      if (rows.length < 2) {
+        state.productos = [];
+        return;
+      }
+
+      let headerRowIndex = 0;
+      for (let r = 0; r < Math.min(rows.length, 5); r++) {
+        const norm = rows[r].map(normalizeHeader);
+        if (norm.some(h => h.includes("CODIGO") || h.includes("PRODUCTO") || h.includes("NOMBRE") || h.includes("TASA"))) {
+          headerRowIndex = r;
+          break;
+        }
+      }
+
+      const headers = rows[headerRowIndex].map(normalizeHeader);
+      const findCol = (keywords, fallback) => {
+        const exact = headers.findIndex(h => keywords.includes(h));
+        if (exact !== -1) return exact;
+        const partial = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return partial !== -1 ? partial : fallback;
+      };
+
+      const tasaCol = findCol(["TASA DE CAMBIO", "TASA_DE_CAMBIO", "TASA BCV", "TASA"], -1);
+      const codeCol = findCol(["CODIGO", "COD", "SKU", "ID", "REF"], 0);
+      const nameCol = findCol(["PRODUCTO", "NOMBRE", "ARTICULO"], 1);
+      const catCol = findCol(["CATEGORIA", "DEPARTAMENTO", "LINEA", "GRUPO"], 2);
+      const descCol = findCol(["DESCRIPCION", "DETALLE", "ESPECIFICACION"], 3);
+      const stockCol = findCol(["STOCK", "EXISTENCIA", "CANTIDAD", "INVENTARIO", "DISPONIBLE"], 4);
+      const usdCol = findCol(["PRECIO USD", "PRECIO $", "DOLAR", "DIVISA", "USD", "PRECIO"], 5);
+      const bsCol = findCol(["PRECIO BS", "BOLIVARES", "PRECIO BCV", "BS"], 6);
+      const imgCol = findCol(["FOTO", "IMAGEN", "URL", "IMG"], 7);
+
+      if (tasaCol !== -1) {
+        for (let i = headerRowIndex + 1; i < rows.length; i++) {
+          const val = parseNumericValue(rows[i][tasaCol]);
+          if (val > 0) {
+            state.tasaCambio = Number(val.toFixed(4));
+            break;
+          }
+        }
+      }
+
+      const items = [];
+      for (let i = headerRowIndex + 1; i < rows.length; i++) {
+        const cols = rows[i];
+        if (!cols || cols.length === 0) continue;
+
+        const codigo = (cols[codeCol] || "").trim();
+        const producto = (cols[nameCol] || "").trim();
+        if (!codigo && !producto) continue;
+
+        const categoria = ((cols[catCol] || "GENERAL").trim() || "GENERAL").toUpperCase();
+        const descripcion = (cols[descCol] || "").trim();
+        const stock = Math.max(0, parseInt(String(cols[stockCol] || "0").replace(/[^\d-]/g, ""), 10) || 0);
+        let precioUsd = parseNumericValue(cols[usdCol]);
+        const precioBsCsv = parseNumericValue(cols[bsCol]);
+        const foto = (cols[imgCol] || "").trim();
+
+        if (precioUsd === 0 && precioBsCsv > 0 && state.tasaCambio > 0) {
+          precioUsd = precioBsCsv / state.tasaCambio;
+        }
+
+        items.push({
+          codigo: codigo || `SKU-${i}`,
+          producto: producto || "Artículo Ferretero",
+          categoria,
+          descripcion,
+          stock,
+          precioUsd: Number(precioUsd.toFixed(2)),
+          precioBs: Number((precioUsd * state.tasaCambio).toFixed(2)),
+          foto
+        });
+      }
+
+      state.productos = items;
+      markUnsaved(false);
+    }
+
+    function escapeCsvCell(val) {
+      const str = String(val === undefined || val === null ? "" : val);
+      if (str.includes(";") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    // Genera el CSV exacto con columnas compatibles con index.html y Excel español (;)
+    function buildCsvContent() {
+      const header = [
+        "CODIGO",
+        "PRODUCTO",
+        "CATEGORIA",
+        "DESCRIPCION",
+        "STOCK",
+        "PRECIO USD",
+        "PRECIO BS",
+        "FOTO",
+        "TASA DE CAMBIO"
+      ].join(";");
+
+      const tasaStr = state.tasaCambio > 0 ? state.tasaCambio.toFixed(2) : "0.00";
+
+      const lines = state.productos.map((p, idx) => {
+        const precioUsdStr = Number(p.precioUsd || 0).toFixed(2);
+        const precioBsStr = Number((p.precioUsd || 0) * state.tasaCambio).toFixed(2);
+        return [
+          escapeCsvCell(p.codigo),
+          escapeCsvCell(p.producto),
+          escapeCsvCell(p.categoria),
+          escapeCsvCell(p.descripcion),
+          escapeCsvCell(p.stock),
+          escapeCsvCell(precioUsdStr),
+          escapeCsvCell(precioBsStr),
+          escapeCsvCell(p.foto),
+          idx === 0 ? escapeCsvCell(tasaStr) : escapeCsvCell(tasaStr)
+        ].join(";");
+      });
+
+      return "\uFEFF" + [header, ...lines].join("\r\n");
+    }
+
+    // =========================================================================
+    // FLUJO LOCAL: ABRIR, ELEGIR CARPETA DESTINO Y GUARDAR Inventario.csv
+    // =========================================================================
+    async function openLocalCsvFile() {
+      if ("showOpenFilePicker" in window) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: "Archivo CSV de Inventario", accept: { "text/csv": [".csv"] } }],
+            multiple: false
+          });
+          const file = await handle.getFile();
+          const text = await file.text();
+          state.localFileHandle = handle;
+          parseCsvText(text);
+          setSourceStatus("LOCAL", file.name, "Archivo vinculado localmente: puedes guardar cambios directamente sobre este archivo.");
+          refreshAllUI();
+          showToast(`Cargado ${file.name} (${state.productos.length} productos)`);
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+        }
+      }
+
+      // Respaldo clásico <input type="file">
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".csv,text/csv";
+      input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const text = await file.text();
+        state.localFileHandle = null;
+        parseCsvText(text);
+        setSourceStatus("LOCAL", file.name, "Cargado desde disco. Al guardar se descargará Inventario.csv actualizado.");
+        refreshAllUI();
+        showToast(`Cargado ${file.name} (${state.productos.length} productos)`);
+      };
+      input.click();
+    }
+
+    // Seleccionar o cambiar carpeta local destino para guardar Inventario.csv
+    async function selectLocalCsvFolder(forcePick = false) {
+      if (!("showDirectoryPicker" in window)) {
+        return false;
+      }
+      if (state.localCsvDirHandle && !forcePick) {
+        return true;
+      }
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+        state.localCsvDirHandle = dirHandle;
+        const btnSave = document.getElementById("btn-save-local-folder");
+        const btnChange = document.getElementById("btn-change-local-folder");
+        if (btnSave) {
+          btnSave.innerHTML = `<span>💾 Guardar en local (${dirHandle.name}/)</span>`;
+          btnSave.title = `Guardar Inventario.csv en la carpeta ${dirHandle.name}`;
+        }
+        if (btnChange) {
+          btnChange.classList.remove("hidden");
+        }
+        if (forcePick) {
+          showToast(`Carpeta destino ajustada a "${dirHandle.name}/" para Inventario.csv`);
+        }
+        return true;
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          showToast("No se pudo seleccionar la carpeta local", "error");
+        }
+        return false;
+      }
+    }
+
+    // Guardar Inventario.csv eligiendo carpeta (o usando la carpeta/archivo ya vinculado)
+    async function saveInLocalFolder(silentIfUnconfigured = false) {
+      const csvContent = buildCsvContent();
+
+      // 1. Si no tiene carpeta elegida y no es guardado automático silencioso, pedir seleccionar carpeta
+      if (!state.localCsvDirHandle && !state.localFileHandle && !silentIfUnconfigured) {
+        if ("showDirectoryPicker" in window) {
+          const picked = await selectLocalCsvFolder(false);
+          if (!picked) return false; // Usuario canceló el selector
+        }
+      }
+
+      // 2. Guardar dentro de la carpeta seleccionada con nombre exacto "Inventario.csv"
+      if (state.localCsvDirHandle) {
+        try {
+          const fileHandle = await state.localCsvDirHandle.getFileHandle("Inventario.csv", { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(csvContent);
+          await writable.close();
+          state.localFileHandle = fileHandle;
+          markUnsaved(false);
+          setSourceStatus(
+            "LOCAL",
+            `${state.localCsvDirHandle.name}/Inventario.csv`,
+            `Guardado localmente en la carpeta "${state.localCsvDirHandle.name}".`
+          );
+          showToast(`💾 Inventario.csv guardado en "${state.localCsvDirHandle.name}/"`);
+          return true;
+        } catch (err) {
+          console.warn("Error escribiendo en carpeta seleccionada:", err);
+        }
+      }
+
+      // 3. Si abrió el archivo directamente con showOpenFilePicker
+      if (state.localFileHandle && "createWritable" in state.localFileHandle) {
+        try {
+          const writable = await state.localFileHandle.createWritable();
+          await writable.write(csvContent);
+          await writable.close();
+          markUnsaved(false);
+          showToast("💾 Inventario.csv sobrescrito en tu carpeta local");
+          return true;
+        } catch (err) {
+          console.warn("No se pudo sobrescribir directamente, usando descarga:", err);
+        }
+      }
+
+      // Si es guardado automático silencioso y no hay carpeta/archivo vinculado aún, no forzar descarga
+      if (silentIfUnconfigured) {
+        return false;
+      }
+
+      // 4. Respaldo: descarga directa como Inventario.csv si el navegador no soporta File System Access API
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Inventario.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      markUnsaved(false);
+      showToast("💾 Descargado Inventario.csv actualizado");
+      return true;
+    }
+
+    async function connectLocalImgFolder() {
+      if (!("showDirectoryPicker" in window)) {
+        showToast("Tu navegador no soporta vinculación directa de carpetas; las imágenes se descargarán renombradas como SKU.ext", "info");
+        return;
+      }
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+        state.localImgDirHandle = dirHandle;
+        const btn = document.getElementById("btn-connect-img-dir");
+        btn.classList.remove("bg-slate-100", "text-slate-800");
+        btn.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-300");
+        btn.innerHTML = `<span>🖼️ Carpeta: ${dirHandle.name}/</span>`;
+        showToast(`Carpeta "${dirHandle.name}" vinculada para guardar imágenes por SKU`);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          showToast("No se pudo vincular la carpeta IMG", "error");
+        }
+      }
+    }
+
+    // =========================================================================
+    // FLUJO GITHUB API: CARGAR, PUBLICAR CSV Y SUBIR IMÁGENES
+    // =========================================================================
+    function loadGithubSettingsFromStorage() {
+      const saved = localStorage.getItem(GITHUB_STORAGE_KEY);
+      if (saved) {
+        try {
+          githubConfig = { ...githubConfig, ...JSON.parse(saved) };
+        } catch (e) {}
+      }
+    }
+
+    function openGithubModal() {
+      document.getElementById("gh-owner").value = githubConfig.owner;
+      document.getElementById("gh-repo").value = githubConfig.repo;
+      document.getElementById("gh-branch").value = githubConfig.branch;
+      document.getElementById("gh-csv-path").value = githubConfig.csvPath;
+      document.getElementById("gh-token").value = githubConfig.token;
+      document.getElementById("github-modal").classList.remove("hidden");
+    }
+
+    function closeGithubModal() {
+      document.getElementById("github-modal").classList.add("hidden");
+    }
+
+    function saveGithubSettings() {
+      githubConfig.owner = document.getElementById("gh-owner").value.trim() || "rescuesystemvnzla-oss";
+      githubConfig.repo = document.getElementById("gh-repo").value.trim() || "Ferreteria-Hierro-Sammy";
+      githubConfig.branch = document.getElementById("gh-branch").value.trim() || "main";
+      githubConfig.csvPath = document.getElementById("gh-csv-path").value.trim() || "Inventario.csv";
+      githubConfig.token = document.getElementById("gh-token").value.trim();
+
+      localStorage.setItem(GITHUB_STORAGE_KEY, JSON.stringify(githubConfig));
+      closeGithubModal();
+      showToast("Configuración de GitHub guardada");
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binString = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binString += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binString);
+    }
+
+    function base64ToUtf8(b64) {
+      const binString = atob(b64.replace(/\s/g, ""));
+      const bytes = new Uint8Array(binString.length);
+      for (let i = 0; i < binString.length; i++) {
+        bytes[i] = binString.charCodeAt(i);
+      }
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    async function loadFromGithub(silent = false) {
+      const { owner, repo, branch, csvPath, token } = githubConfig;
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${csvPath}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+
+      try {
+        const headers = { Accept: "application/vnd.github.v3+json" };
+        if (token) headers.Authorization = `Bearer ${token}`;
+
+        const res = await fetch(apiUrl, { headers, cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        state.githubSha = data.sha;
+        const decodedCsv = base64ToUtf8(data.content);
+        parseCsvText(decodedCsv);
+        setSourceStatus("GITHUB", `${owner}/${repo} (${branch})`, `Sincronizado con GitHub • SHA: ${data.sha.slice(0, 7)}`);
+        refreshAllUI();
+        if (!silent) showToast(`Inventario cargado desde GitHub (${state.productos.length} productos)`);
+      } catch (err) {
+        if (!silent) {
+          showToast(`Error al cargar desde GitHub: ${err.message}`, "error");
+        } else {
+          setSourceStatus("LOCAL", "Sin archivo cargado", "Haz clic en 'Abrir Inventario.csv' o 'Cargar GitHub' para comenzar.");
+        }
+      }
+    }
+
+    async function publishToGithub(silentNoToken = false) {
+      const { owner, repo, branch, csvPath, token } = githubConfig;
+      if (!token) {
+        if (!silentNoToken) {
+          openGithubModal();
+          showToast("Ingresa tu Personal Access Token de GitHub para publicar", "error");
+        }
+        return false;
+      }
+
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${csvPath}`;
+      const headers = {
+        Accept: "application/vnd.github.v3+json",
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+      };
+
+      try {
+        // Obtener el SHA más reciente antes del commit para evitar conflictos 409
+        const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers });
+        let currentSha = state.githubSha;
+        if (checkRes.ok) {
+          const checkData = await checkRes.json();
+          currentSha = checkData.sha;
+        }
+
+        const csvContent = buildCsvContent();
+        const body = {
+          message: `Actualización de inventario desde Panel Admin (${new Date().toLocaleString("es-VE")})`,
+          content: utf8ToBase64(csvContent),
+          branch
+        };
+        if (currentSha) body.sha = currentSha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `HTTP ${putRes.status}`);
+        }
+
+        const result = await putRes.json();
+        state.githubSha = result.content.sha;
+        markUnsaved(false);
+        setSourceStatus("GITHUB", `${owner}/${repo} (${branch})`, `Publicado en GitHub • Commit: ${result.commit.sha.slice(0, 7)}`);
+        showToast("🚀 ¡Inventario publicado en GitHub! El catálogo web ya está actualizado.");
+        return true;
+      } catch (err) {
+        showToast(`Error al publicar en GitHub: ${err.message}`, "error");
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // CONTROL GLOBAL DE TASA DE CAMBIO BCV
+    // =========================================================================
+    function applyGlobalBcvRate() {
+      const inputVal = parseFloat(document.getElementById("global-bcv-input").value);
+      if (Number.isNaN(inputVal) || inputVal <= 0) {
+        showToast("Ingresa una tasa BCV válida mayor a 0", "error");
+        return;
+      }
+
+      state.tasaCambio = Number(inputVal.toFixed(4));
+      state.productos.forEach(p => {
+        p.precioBs = Number((p.precioUsd * state.tasaCambio).toFixed(2));
+      });
+
+      markUnsaved(true);
+      refreshAllUI();
+      showToast(`Tasa BCV actualizada a ${state.tasaCambio.toLocaleString("es-VE", { minimumFractionDigits: 2 })} Bs. en todo el catálogo`);
+    }
+
+    // =========================================================================
+    // RESOLUCIÓN DE IMÁGENES Y RENOMBRADO AUTOMÁTICO POR SKU
+    // =========================================================================
+    function resolveAdminImageCandidates(item) {
+      const sku = (item.codigo || "").trim();
+      const rawFoto = (item.foto || "").trim();
+      const candidates = [];
+
+      if (sku && state.inMemoryImages[sku]) {
+        candidates.push(state.inMemoryImages[sku]);
+      }
+
+      if (rawFoto) {
+        if (rawFoto.startsWith("http://") || rawFoto.startsWith("https://") || rawFoto.startsWith("data:")) {
+          candidates.push(rawFoto);
+        } else {
+          const cleanName = rawFoto.replace(/^(\.\.\/|\.\/)?(img\/)?/i, "");
+          candidates.push(
+            `IMG/${cleanName}`,
+            `img/${cleanName}`,
+            `../IMG/${cleanName}`,
+            `../img/${cleanName}`,
+            rawFoto
+          );
+        }
+      }
+
+      if (sku) {
+        candidates.push(
+          `IMG/${sku}.jpg`, `IMG/${sku}.png`, `IMG/${sku}.webp`,
+          `img/${sku}.jpg`, `img/${sku}.png`, `img/${sku}.webp`,
+          `../IMG/${sku}.jpg`, `../img/${sku}.jpg`
+        );
+      }
+
+      const placeholder = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+          <rect width="120" height="120" fill="#F1F5F9"/>
+          <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-weight="bold" font-size="11">${sku || "SIN IMG"}</text>
+        </svg>`
+      );
+      candidates.push(placeholder);
+      return [...new Set(candidates)];
+    }
+
+    function handleTableImgFallback(imgEl) {
+      const list = JSON.parse(imgEl.dataset.fallbacks || "[]");
+      const nextIdx = parseInt(imgEl.dataset.idx || "0", 10) + 1;
+      if (nextIdx < list.length) {
+        imgEl.dataset.idx = nextIdx;
+        imgEl.src = list[nextIdx];
+      }
+    }
+
+    function sanitizeSkuForFilename(sku) {
+      return String(sku || "SIN-SKU")
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9._-]/g, "-");
+    }
+
+    function handleImageFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const skuRaw = document.getElementById("field-sku").value.trim();
+      const skuClean = sanitizeSkuForFilename(skuRaw || "PRODUCTO");
+      const extMatch = file.name.match(/\.([a-zA-Z0-9]+)$/);
+      const ext = extMatch ? extMatch[1].toLowerCase() : "jpg";
+      const renamedFileName = `${skuClean}.${ext}`;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(",")[1];
+        state.pendingImage = { file, dataUrl, base64, ext, renamedFileName };
+
+        // Actualizar ruta automáticamente a IMG/SKU.ext (compatible con carpeta IMG/ y GitHub img/)
+        document.getElementById("field-photo-path").value = `IMG/${renamedFileName}`;
+        document.getElementById("renamed-file-badge").textContent = `IMG/${renamedFileName}`;
+        document.getElementById("pending-image-filename").textContent = renamedFileName;
+        document.getElementById("pending-image-actions").classList.remove("hidden");
+
+        updateLiveCardPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function savePendingImageLocally() {
+      if (!state.pendingImage) return;
+      const { file, renamedFileName } = state.pendingImage;
+
+      // Si vinculó la carpeta IMG con File System Access API
+      if (state.localImgDirHandle) {
+        try {
+          const fileHandle = await state.localImgDirHandle.getFileHandle(renamedFileName, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(file);
+          await writable.close();
+          showToast(`✔ Imagen guardada como ${renamedFileName} dentro de tu carpeta vinculada`);
+          return;
+        } catch (err) {
+          console.warn("Fallo escritura directa en carpeta IMG:", err);
+        }
+      }
+
+      // Descarga directa renombrada exactamente como SKU.ext
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = renamedFileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Descargada imagen ${renamedFileName}`);
+    }
+
+    async function uploadPendingImageToGithub(silentNoToken = false) {
+      if (!state.pendingImage) return false;
+      const { base64, renamedFileName } = state.pendingImage;
+      const { owner, repo, branch, token } = githubConfig;
+
+      if (!token) {
+        if (!silentNoToken) {
+          openGithubModal();
+          showToast("Configura tu token de GitHub para subir imágenes", "error");
+        }
+        return false;
+      }
+
+      // En GitHub la carpeta es img/ (en minúscula, según la ruta de index.html)
+      const ghImgPath = `img/${renamedFileName}`;
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${ghImgPath}`;
+      const headers = {
+        Accept: "application/vnd.github.v3+json",
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+      };
+
+      try {
+        let sha = null;
+        const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers });
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          sha = existing.sha;
+        }
+
+        const body = {
+          message: `Subir imagen de producto ${renamedFileName}`,
+          content: base64,
+          branch
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          throw new Error(errData.message || `HTTP ${putRes.status}`);
+        }
+
+        showToast(`☁️ Imagen ${ghImgPath} subida exitosamente a GitHub`);
+        return true;
+      } catch (err) {
+        showToast(`Error al subir imagen a GitHub: ${err.message}`, "error");
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE KPIS, FILTROS Y TABLA
+    // =========================================================================
+    function refreshAllUI() {
+      document.getElementById("global-bcv-input").value = state.tasaCambio > 0 ? state.tasaCambio.toFixed(2) : "";
+      updateKpis();
+      populateCategoryFilters();
+      renderTable();
+    }
+
+    function updateKpis() {
+      const total = state.productos.length;
+      const categories = new Set(state.productos.map(p => p.categoria)).size;
+      const inStock = state.productos.filter(p => p.stock > 0).length;
+      const outStock = state.productos.filter(p => p.stock <= 0).length;
+      const lowStock = state.productos.filter(p => p.stock > 0 && p.stock < 5).length;
+      const totalUnits = state.productos.reduce((acc, p) => acc + (p.stock || 0), 0);
+      const totalUsd = state.productos.reduce((acc, p) => acc + ((p.precioUsd || 0) * (p.stock || 0)), 0);
+      const totalBs = totalUsd * state.tasaCambio;
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-categories").textContent = categories;
+      document.getElementById("kpi-in-stock").textContent = inStock;
+      document.getElementById("kpi-total-units").textContent = totalUnits.toLocaleString("es-VE");
+      document.getElementById("kpi-out-stock").textContent = outStock;
+      document.getElementById("kpi-low-stock").textContent = lowStock;
+      document.getElementById("kpi-value-usd").textContent = "$" + totalUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("kpi-value-bs").textContent = "Bs. " + totalBs.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function populateCategoryFilters() {
+      const select = document.getElementById("filter-category");
+      const datalist = document.getElementById("category-suggestions");
+      const currentVal = select.value;
+
+      const cats = [...new Set(state.productos.map(p => p.categoria).filter(Boolean))].sort();
+
+      select.innerHTML = `<option value="TODOS">Categoría: Todas (${state.productos.length})</option>` +
+        cats.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      if (cats.includes(currentVal)) select.value = currentVal;
+
+      datalist.innerHTML = cats.map(c => `<option value="${c}">`).join("");
+    }
+
+    function clearAdminSearch() {
+      document.getElementById("admin-search").value = "";
+      renderTable();
+    }
+
+    function renderTable() {
+      const query = document.getElementById("admin-search").value.trim().toLowerCase();
+      const catFilter = document.getElementById("filter-category").value;
+      const stockFilter = document.getElementById("filter-stock").value;
+      const sortBy = document.getElementById("sort-products").value;
+
+      document.getElementById("btn-clear-search").classList.toggle("hidden", query.length === 0);
+
+      let list = state.productos.filter(p => {
+        const matchQuery = !query ||
+          p.codigo.toLowerCase().includes(query) ||
+          p.producto.toLowerCase().includes(query) ||
+          p.categoria.toLowerCase().includes(query) ||
+          p.descripcion.toLowerCase().includes(query);
+
+        const matchCat = catFilter === "TODOS" || p.categoria === catFilter;
+
+        let matchStock = true;
+        if (stockFilter === "AVAILABLE") matchStock = p.stock > 0;
+        else if (stockFilter === "LOW") matchStock = p.stock > 0 && p.stock < 5;
+        else if (stockFilter === "OUT") matchStock = p.stock <= 0;
+
+        return matchQuery && matchCat && matchStock;
+      });
+
+      if (sortBy === "SKU_ASC") list.sort((a, b) => a.codigo.localeCompare(b.codigo));
+      else if (sortBy === "NAME_ASC") list.sort((a, b) => a.producto.localeCompare(b.producto));
+      else if (sortBy === "STOCK_ASC") list.sort((a, b) => a.stock - b.stock);
+      else if (sortBy === "PRICE_DESC") list.sort((a, b) => b.precioUsd - a.precioUsd);
+
+      document.getElementById("table-count-label").textContent = list.length;
+
+      const tbody = document.getElementById("products-tbody");
+      const emptyState = document.getElementById("table-empty-state");
+
+      if (list.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      tbody.innerHTML = list.map(item => {
+        const safeSku = item.codigo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const imgCandidates = resolveAdminImageCandidates(item);
+        const fallbacksAttr = JSON.stringify(imgCandidates).replace(/"/g, "&quot;");
+        const bsPrice = (item.precioUsd || 0) * state.tasaCambio;
+
+        let stockStyle = "border-slate-200 bg-slate-100 text-slate-800";
+        if (item.stock <= 0) stockStyle = "border-red-300 bg-red-50 text-red-700";
+        else if (item.stock < 5) stockStyle = "border-amber-300 bg-amber-50 text-amber-800";
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <!-- Imagen Interactiva para Vista Ampliada -->
+            <td class="py-2.5 px-4">
+              <div
+                onclick="openImageDetailModal('${safeSku}')"
+                title="Haz clic para ampliar imagen y ver detalles"
+                class="w-12 h-12 rounded-xl bg-white border border-slate-200 hover:border-brand-accent p-1 flex items-center justify-center overflow-hidden cursor-pointer group shadow-2xs transition"
+              >
+                <img
+                  src="${imgCandidates[0]}"
+                  data-fallbacks="${fallbacksAttr}"
+                  data-idx="0"
+                  onerror="handleTableImgFallback(this)"
+                  alt="${item.producto}"
+                  class="max-h-full max-w-full object-contain group-hover:scale-110 transition-transform duration-200"
+                />
+              </div>
+            </td>
+
+            <!-- SKU -->
+            <td class="py-2.5 px-3 font-mono font-extrabold text-xs text-brand-primary whitespace-nowrap">
+              ${item.codigo}
+            </td>
+
+            <!-- Producto -->
+            <td class="py-2.5 px-3 max-w-xs">
+              <div class="font-bold text-slate-900 text-xs sm:text-sm line-clamp-1">${item.producto}</div>
+              <div class="text-[11px] text-slate-500 line-clamp-1">${item.descripcion || "Sin especificaciones"}</div>
+            </td>
+
+            <!-- Categoría -->
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="bg-brand-secondary/10 text-brand-secondary text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg">
+                ${item.categoria}
+              </span>
+            </td>
+
+            <!-- Stock Rápido (Solo lectura; se edita en el modal de producto) -->
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <input
+                type="number"
+                readonly
+                tabindex="-1"
+                value="${item.stock}"
+                title="Cantidad en inventario (edítala en Editar Producto)"
+                class="w-16 text-center border ${stockStyle} rounded-lg py-1 text-xs font-extrabold cursor-default select-none focus:outline-none"
+              />
+            </td>
+
+            <!-- Precio USD (Solo lectura; se edita en el modal de producto) -->
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-lg px-2 py-1" title="Precio en USD (edítalo en Editar Producto)">
+                <span class="text-xs font-bold text-slate-400 mr-1">$</span>
+                <input
+                  type="number"
+                  readonly
+                  tabindex="-1"
+                  value="${Number(item.precioUsd || 0).toFixed(2)}"
+                  class="w-20 text-right bg-transparent text-xs font-extrabold text-brand-primary cursor-default select-none focus:outline-none"
+                />
+              </div>
+            </td>
+
+            <!-- Precio Bs Calculado -->
+            <td class="py-2.5 px-3 text-right whitespace-nowrap font-bold text-xs text-slate-700">
+              Bs. ${bsPrice.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </td>
+
+            <!-- Acciones -->
+            <td class="py-2.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button
+                  onclick="openProductModal('${safeSku}')"
+                  class="bg-brand-primary/10 hover:bg-brand-primary text-brand-primary hover:text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                  title="Editar Producto"
+                >
+                  ✏️ Editar
+                </button>
+                <button
+                  onclick="confirmDeleteProduct('${safeSku}')"
+                  class="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                  title="Eliminar Producto"
+                >
+                  🗑️
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // MODAL CREAR / EDITAR PRODUCTO + VISTA PREVIA EN VIVO
+    // =========================================================================
+    function openProductModal(sku = null) {
+      state.pendingImage = null;
+      document.getElementById("field-image-file").value = "";
+      document.getElementById("pending-image-actions").classList.add("hidden");
+
+      if (sku) {
+        const item = state.productos.find(p => p.codigo === sku);
+        if (!item) return;
+        document.getElementById("modal-form-title").textContent = `Editar Producto (${item.codigo})`;
+        document.getElementById("edit-original-sku").value = item.codigo;
+        document.getElementById("field-sku").value = item.codigo;
+        document.getElementById("field-category").value = item.categoria;
+        document.getElementById("field-name").value = item.producto;
+        document.getElementById("field-desc").value = item.descripcion;
+        document.getElementById("field-stock").value = item.stock;
+        document.getElementById("field-usd").value = Number(item.precioUsd || 0).toFixed(2);
+        document.getElementById("field-photo-path").value = item.foto || `IMG/${sanitizeSkuForFilename(item.codigo)}.jpg`;
+      } else {
+        document.getElementById("modal-form-title").textContent = "Crear Nuevo Producto";
+        document.getElementById("edit-original-sku").value = "";
+        document.getElementById("field-sku").value = "";
+        document.getElementById("field-category").value = "";
+        document.getElementById("field-name").value = "";
+        document.getElementById("field-desc").value = "";
+        document.getElementById("field-stock").value = "10";
+        document.getElementById("field-usd").value = "";
+        document.getElementById("field-photo-path").value = "";
+      }
+
+      onSkuOrFieldChange();
+      document.getElementById("product-form-modal").classList.remove("hidden");
+    }
+
+    function closeProductModal() {
+      document.getElementById("product-form-modal").classList.add("hidden");
+    }
+
+    function onSkuOrFieldChange() {
+      const skuClean = sanitizeSkuForFilename(document.getElementById("field-sku").value || "SKU");
+      const ext = state.pendingImage ? state.pendingImage.ext : "jpg";
+      document.getElementById("renamed-file-badge").textContent = `IMG/${skuClean}.${ext}`;
+
+      if (state.pendingImage) {
+        state.pendingImage.renamedFileName = `${skuClean}.${ext}`;
+        document.getElementById("pending-image-filename").textContent = state.pendingImage.renamedFileName;
+        document.getElementById("field-photo-path").value = `IMG/${state.pendingImage.renamedFileName}`;
+      }
+
+      syncModalBsPrice();
+    }
+
+    function syncModalBsPrice() {
+      const usd = Math.max(0, parseFloat(document.getElementById("field-usd").value) || 0);
+      const bs = usd * state.tasaCambio;
+      document.getElementById("field-bs-readonly").value =
+        "Bs. " + bs.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      updateLiveCardPreview();
+    }
+
+    function updateLiveCardPreview() {
+      const sku = document.getElementById("field-sku").value.trim().toUpperCase() || "SKU-001";
+      const cat = document.getElementById("field-category").value.trim().toUpperCase() || "CATEGORÍA";
+      const name = document.getElementById("field-name").value.trim() || "Nombre del Producto";
+      const desc = document.getElementById("field-desc").value.trim() || "Producto de calidad garantizada Hierro Sammy.";
+      const stock = Math.max(0, parseInt(document.getElementById("field-stock").value, 10) || 0);
+      const usd = Math.max(0, parseFloat(document.getElementById("field-usd").value) || 0);
+      const bs = usd * state.tasaCambio;
+      const photoPath = document.getElementById("field-photo-path").value.trim();
+
+      document.getElementById("preview-sku").textContent = sku;
+      document.getElementById("preview-category").textContent = cat;
+      document.getElementById("preview-name").textContent = name;
+      document.getElementById("preview-desc").textContent = desc;
+      document.getElementById("preview-usd").textContent = `$${usd.toFixed(2)}`;
+      document.getElementById("preview-bs").textContent =
+        "Bs. " + bs.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const badge = document.getElementById("preview-stock-badge");
+      if (stock <= 0) {
+        badge.className = "bg-red-50 text-red-600 border border-red-200 text-[10px] font-bold px-2 py-0.5 rounded-md uppercase";
+        badge.textContent = "Agotado";
+      } else {
+        badge.className = "bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-md uppercase";
+        badge.textContent = `Disponible (${stock})`;
+      }
+
+      const previewImg = document.getElementById("preview-img");
+      if (state.pendingImage) {
+        previewImg.src = state.pendingImage.dataUrl;
+      } else {
+        const candidates = resolveAdminImageCandidates({ codigo: sku, foto: photoPath });
+        previewImg.dataset.fallbacks = JSON.stringify(candidates);
+        previewImg.dataset.idx = "0";
+        previewImg.onerror = function() { handleTableImgFallback(this); };
+        previewImg.src = candidates[0];
+      }
+    }
+
+    async function handleProductSubmit(event) {
+      event.preventDefault();
+
+      const originalSku = document.getElementById("edit-original-sku").value.trim();
+      const codigo = document.getElementById("field-sku").value.trim().toUpperCase();
+      const categoria = (document.getElementById("field-category").value.trim() || "GENERAL").toUpperCase();
+      const producto = document.getElementById("field-name").value.trim();
+      const descripcion = document.getElementById("field-desc").value.trim();
+      const stock = Math.max(0, parseInt(document.getElementById("field-stock").value, 10) || 0);
+      const precioUsd = Number(Math.max(0, parseFloat(document.getElementById("field-usd").value) || 0).toFixed(2));
+      const precioBs = Number((precioUsd * state.tasaCambio).toFixed(2));
+      let foto = document.getElementById("field-photo-path").value.trim();
+
+      if (!codigo || !producto) {
+        showToast("El Código SKU y el Nombre son obligatorios", "error");
+        return;
+      }
+
+      // Validar SKU duplicado
+      const duplicate = state.productos.find(p => p.codigo.toUpperCase() === codigo && p.codigo !== originalSku);
+      if (duplicate) {
+        showToast(`Ya existe un producto con el código ${codigo}`, "error");
+        return;
+      }
+
+      if (!foto) {
+        foto = `IMG/${sanitizeSkuForFilename(codigo)}.jpg`;
+      }
+
+      if (state.pendingImage) {
+        state.inMemoryImages[codigo] = state.pendingImage.dataUrl;
+      }
+
+      const productData = {
+        codigo,
+        producto,
+        categoria,
+        descripcion,
+        stock,
+        precioUsd,
+        precioBs,
+        foto
+      };
+
+      if (originalSku) {
+        const idx = state.productos.findIndex(p => p.codigo === originalSku);
+        if (idx !== -1) state.productos[idx] = productData;
+        showToast(`Producto ${codigo} actualizado`);
+      } else {
+        state.productos.unshift(productData);
+        showToast(`Producto ${codigo} agregado al inventario`);
+      }
+
+      markUnsaved(true);
+      closeProductModal();
+      refreshAllUI();
+
+      // Ejecutar automáticamente las funciones de "Guardar en local" y "Actualizar inventario"
+      if (state.pendingImage && state.localImgDirHandle) {
+        await savePendingImageLocally();
+      }
+      if (state.pendingImage && githubConfig.token) {
+        await uploadPendingImageToGithub(true);
+      }
+      await saveInLocalFolder(true);
+      if (githubConfig.token) {
+        await publishToGithub(true);
+      }
+    }
+
+    // =========================================================================
+    // ELIMINAR PRODUCTO CON MODAL DE CONFIRMACIÓN
+    // =========================================================================
+    function confirmDeleteProduct(sku) {
+      const item = state.productos.find(p => p.codigo === sku);
+      if (!item) return;
+
+      document.getElementById("confirm-title").textContent = "Eliminar Producto";
+      document.getElementById("confirm-message").textContent =
+        `¿Seguro que deseas eliminar [${item.codigo}] ${item.producto} del inventario?`;
+
+      const acceptBtn = document.getElementById("confirm-accept-btn");
+      acceptBtn.onclick = () => {
+        state.productos = state.productos.filter(p => p.codigo !== sku);
+        markUnsaved(true);
+        closeConfirmModal();
+        refreshAllUI();
+        showToast(`Producto ${sku} eliminado`);
+      };
+
+      document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirm-modal").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // MODAL DE VISTA AMPLIADA DE IMAGEN Y DETALLE DEL PRODUCTO
+    // =========================================================================
+    function openImageDetailModal(sku) {
+      const item = state.productos.find(p => p.codigo === sku);
+      if (!item) return;
+
+      const imgCandidates = resolveAdminImageCandidates(item);
+      const modalImg = document.getElementById("detail-modal-img");
+      modalImg.dataset.fallbacks = JSON.stringify(imgCandidates);
+      modalImg.dataset.idx = "0";
+      modalImg.onerror = function() { handleTableImgFallback(this); };
+      modalImg.src = imgCandidates[0];
+
+      document.getElementById("detail-modal-sku").textContent = item.codigo;
+      document.getElementById("detail-modal-category").textContent = item.categoria;
+      document.getElementById("detail-modal-name").textContent = item.producto;
+      document.getElementById("detail-modal-desc").textContent =
+        item.descripcion || "Sin especificaciones adicionales registradas para este producto.";
+
+      const usdVal = Number(item.precioUsd || 0);
+      const bsVal = usdVal * state.tasaCambio;
+      document.getElementById("detail-modal-usd").textContent = `$${usdVal.toFixed(2)}`;
+      document.getElementById("detail-modal-bs").textContent =
+        "Bs. " + bsVal.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const badge = document.getElementById("detail-modal-stock-badge");
+      if (item.stock <= 0) {
+        badge.className = "inline-block text-xs font-extrabold px-2.5 py-1 rounded-md uppercase mb-2 bg-red-100 text-red-700";
+        badge.textContent = "Agotado (0 unid.)";
+      } else if (item.stock < 5) {
+        badge.className = "inline-block text-xs font-extrabold px-2.5 py-1 rounded-md uppercase mb-2 bg-amber-100 text-amber-800";
+        badge.textContent = `Stock Bajo (${item.stock} unid.)`;
+      } else {
+        badge.className = "inline-block text-xs font-extrabold px-2.5 py-1 rounded-md uppercase mb-2 bg-emerald-100 text-emerald-800";
+        badge.textContent = `Disponible (${item.stock} unid.)`;
+      }
+
+      document.getElementById("detail-modal-edit-btn").onclick = () => {
+        closeImageDetailModal();
+        openProductModal(item.codigo);
+      };
+
+      document.getElementById("image-detail-modal").classList.remove("hidden");
+    }
+
+    function closeImageDetailModal() {
+      document.getElementById("image-detail-modal").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // EXPORTAR RESPALDO JSON
+    // =========================================================================
+    function exportJsonBackup() {
+      const payload = {
+        empresa: "Hierro Sammy, C.A",
+        rif: "J-50055307-2",
+        tasaCambio: state.tasaCambio,
+        fechaActualizacion: new Date().toISOString(),
+        productos: state.productos
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `respaldo_inventario_hierro_sammy_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Respaldo JSON descargado");
+    }
+
+    // =========================================================================
+    // NOTIFICACIONES TOAST
+    // =========================================================================
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = type === "error"
+        ? "bg-red-600 text-white"
+        : type === "info"
+        ? "bg-brand-secondary text-white"
+        : "bg-brand-primary text-white border border-white/15";
+
+      toast.className = `toast-anim pointer-events-auto ${styles} px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2 max-w-sm`;
+      toast.innerHTML = `<span>${type === "error" ? "⚠️" : "✔"}</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => toast.remove(), 3600);
+    }
+
+    window.onload = initAdminPanel;
+  </script>
+</body>
+</html>
