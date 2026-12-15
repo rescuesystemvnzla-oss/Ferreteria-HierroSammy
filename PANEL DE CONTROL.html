@@ -48,7 +48,6 @@
     .toast-anim {
       animation: slideUp 0.25s ease-out forwards;
     }
-    /* Scrollbar limpio para tabla */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -70,7 +69,7 @@
   <!-- BARRA SUPERIOR CORPORATIVA Y CONTROL DE TASA BCV -->
   <header class="bg-brand-dark text-white border-b-4 border-brand-accent sticky top-0 z-40 shadow-xl">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-4">
-      
+
       <!-- Identidad -->
       <div class="flex items-center justify-between w-full lg:w-auto">
         <div class="flex items-center gap-3">
@@ -165,12 +164,12 @@
     </div>
   </header>
 
-  <!-- BARRA DE FLUJO DE DATOS (LOCAL + GITHUB) -->
+  <!-- BARRA DE FLUJO DE DATOS (CARPETA LOCAL ASIGNADA + GITHUB) -->
   <section class="max-w-7xl w-full mx-auto px-4 pt-5">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        
-        <!-- Estado de Conexión / Archivo Activo -->
+
+        <!-- Estado de Conexión / Fuente Activa -->
         <div class="flex items-start sm:items-center gap-3">
           <div id="source-badge-icon" class="w-10 h-10 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-lg shrink-0">
             📂
@@ -186,20 +185,28 @@
               </span>
             </div>
             <p id="active-source-detail" class="text-xs text-slate-500 mt-0.5">
-              Sincroniza localmente con <strong>Inventario.csv</strong> y carpeta <strong>IMG/</strong> o publica directo en GitHub.
+              Lee datos desde la carpeta local asignada y desde GitHub.
             </p>
           </div>
         </div>
 
-        <!-- Botones de Acción Local & GitHub -->
+        <!-- Botones de Acción Carpeta Local Asignada & GitHub -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Flujo Local -->
           <button
-            onclick="openLocalCsvFile()"
+            onclick="assignOrReloadLocalFolder(true)"
+            id="btn-assign-local-folder"
             class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
-            title="Seleccionar Inventario.csv desde tu equipo"
+            title="Asignar o cambiar la carpeta local donde está Inventario.csv"
           >
-            <span>📂 Abrir Inventario.csv</span>
+            <span>📁 Asignar Carpeta Local</span>
+          </button>
+
+          <button
+            onclick="syncLocalAndGithub()"
+            class="bg-brand-secondary hover:bg-blue-800 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+            title="Cargar y combinar datos desde la carpeta local asignada y GitHub"
+          >
+            <span>🔄 Carpeta + GitHub</span>
           </button>
 
           <button
@@ -208,12 +215,11 @@
             class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
             title="Vincular carpeta IMG para guardar fotos automáticamente"
           >
-            <span>🖼️ Vincular Carpeta IMG</span>
+            <span>🖼️ Carpeta IMG</span>
           </button>
 
           <div class="hidden sm:block h-6 w-px bg-slate-200 mx-1"></div>
 
-          <!-- Flujo GitHub + Guardar en Local con Selector de Carpeta -->
           <button
             onclick="loadFromGithub()"
             class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
@@ -228,13 +234,12 @@
             <span>🚀 Actualizar inventario</span>
           </button>
 
-          <!-- Botón Guardar en local al lado de Actualizar inventario -->
           <div class="inline-flex items-center gap-1">
             <button
               onclick="saveInLocalFolder()"
               id="btn-save-local-folder"
               class="bg-brand-primary hover:bg-brand-secondary text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition shadow-md flex items-center gap-1.5 cursor-pointer"
-              title="Seleccionar carpeta y guardar Inventario.csv localmente"
+              title="Guardar Inventario.csv en la carpeta local asignada"
             >
               <span>💾 Guardar en local</span>
             </button>
@@ -242,7 +247,7 @@
               onclick="selectLocalCsvFolder(true)"
               id="btn-change-local-folder"
               class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs px-2.5 py-2.5 rounded-xl transition cursor-pointer"
-              title="Ajustar / cambiar carpeta destino para Inventario.csv"
+              title="Cambiar carpeta destino para Inventario.csv"
             >
               📁
             </button>
@@ -298,11 +303,11 @@
 
   <!-- CONTENIDO PRINCIPAL: CONTROLES CRUD Y TABLA DE PRODUCTOS -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-    
+
     <!-- Barra de Herramientas y Filtros -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-2xs space-y-4">
       <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        
+
         <!-- Buscador -->
         <div class="relative flex-1 max-w-xl">
           <input
@@ -382,9 +387,7 @@
               <th class="py-3.5 px-4 font-bold text-center">Acciones</th>
             </tr>
           </thead>
-          <tbody id="products-tbody" class="divide-y divide-slate-200 text-sm">
-            <!-- Renderizado dinámico -->
-          </tbody>
+          <tbody id="products-tbody" class="divide-y divide-slate-200 text-sm"></tbody>
         </table>
       </div>
 
@@ -393,14 +396,14 @@
         <div class="text-4xl mb-2">📋</div>
         <h3 class="font-display font-black text-xl uppercase text-brand-primary">No hay productos para mostrar</h3>
         <p class="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-4">
-          Abre tu archivo <strong>Inventario.csv</strong> local, cárgalo desde <strong>GitHub</strong> o agrega un nuevo producto manualmente.
+          Asigna tu carpeta local con <strong>Inventario.csv</strong>, sincroniza con <strong>GitHub</strong> o agrega un producto nuevo.
         </p>
         <div class="flex flex-wrap justify-center gap-2">
-          <button onclick="openLocalCsvFile()" class="bg-brand-primary text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
-            📂 Abrir Inventario.csv
+          <button onclick="assignOrReloadLocalFolder(true)" class="bg-brand-primary text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+            📁 Asignar Carpeta Local
           </button>
-          <button onclick="openProductModal()" class="bg-brand-accent text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
-            + Crear Primer Producto
+          <button onclick="loadFromGithub()" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+            ☁️ Cargar GitHub
           </button>
         </div>
       </div>
@@ -410,8 +413,7 @@
   <!-- MODAL: CREAR / EDITAR PRODUCTO + GESTIÓN DE IMAGEN POR SKU + VISTA PREVIA -->
   <div id="product-form-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto">
-      
-      <!-- Header Modal -->
+
       <div class="bg-brand-primary text-white px-6 py-4 flex items-center justify-between">
         <div>
           <h2 id="modal-form-title" class="font-display font-black text-2xl uppercase tracking-wide">
@@ -422,11 +424,9 @@
         <button onclick="closeProductModal()" class="bg-white/10 hover:bg-white/20 text-white w-9 h-9 rounded-xl font-bold transition cursor-pointer">✕</button>
       </div>
 
-      <!-- Cuerpo Modal: Formulario + Vista Previa en Vivo -->
       <form id="product-form" onsubmit="handleProductSubmit(event)" class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
         <input type="hidden" id="edit-original-sku" value="" />
 
-        <!-- Columna Izquierda: Campos del Producto (7 cols) -->
         <div class="lg:col-span-7 space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
@@ -534,7 +534,6 @@
             </div>
           </div>
 
-          <!-- Gestión de Imagen y Renombrado Automático por SKU -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <label class="text-xs font-extrabold uppercase text-brand-primary">
@@ -566,7 +565,6 @@
               />
             </div>
 
-            <!-- Acciones directas para el archivo de imagen recién seleccionado -->
             <div id="pending-image-actions" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
               <span class="text-[11px] font-semibold text-emerald-700">
                 ✔ Imagen lista como <strong id="pending-image-filename">SKU.jpg</strong>
@@ -591,19 +589,18 @@
           </div>
         </div>
 
-        <!-- Columna Derecha: Vista Previa Exacta como en index.html (5 cols) -->
+        <!-- Columna Derecha: Vista Previa en Vivo -->
         <div class="lg:col-span-5 flex flex-col justify-between bg-brand-surface rounded-2xl p-4 border border-slate-200">
           <div>
             <div class="flex items-center justify-between mb-3">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                Vista Previa en Catálogo (index.html)
+                Vista Previa en Catálogo
               </span>
               <span class="text-[10px] font-bold bg-white border border-slate-200 px-2 py-0.5 rounded-full text-slate-600">
                 En vivo
               </span>
             </div>
 
-            <!-- Réplica de Tarjeta de Producto de index.html -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-md flex flex-col overflow-hidden max-w-xs mx-auto">
               <div class="px-3.5 pt-3 pb-2 flex items-center justify-between">
                 <span id="preview-sku" class="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">SKU-001</span>
@@ -633,7 +630,6 @@
             </div>
           </div>
 
-          <!-- Botones Guardar / Cancelar del Modal -->
           <div class="flex items-center justify-end gap-2.5 pt-5 mt-4 border-t border-slate-200">
             <button
               type="button"
@@ -661,7 +657,7 @@
       <div class="bg-brand-dark text-white px-5 py-4 flex items-center justify-between">
         <div>
           <h3 class="font-display font-black text-xl uppercase">Sincronización GitHub</h3>
-          <p class="text-xs text-slate-400">Publicación directa en repositorio oficial</p>
+          <p class="text-xs text-slate-400">Publicación y lectura en repositorio oficial</p>
         </div>
         <button onclick="closeGithubModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold cursor-pointer">✕</button>
       </div>
@@ -716,7 +712,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN confirm() NATIVO) -->
+  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center gap-3">
@@ -737,10 +733,9 @@
     </div>
   </div>
 
-  <!-- MODAL: VISTA AMPLIADA Y DETALLE DE PRODUCTO AL HACER CLIC EN LA FOTO -->
+  <!-- MODAL: VISTA AMPLIADA Y DETALLE DE PRODUCTO -->
   <div id="image-detail-modal" onclick="if (event.target === this) closeImageDetailModal()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-fadeIn">
-      <!-- Encabezado Modal -->
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="bg-brand-primary text-white px-5 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span id="detail-modal-sku" class="bg-brand-accent text-white font-mono font-extrabold text-xs px-2.5 py-0.5 rounded-md uppercase">SKU</span>
@@ -749,9 +744,7 @@
         <button onclick="closeImageDetailModal()" class="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-lg font-bold transition cursor-pointer" title="Cerrar (Esc)">✕</button>
       </div>
 
-      <!-- Contenido Principal -->
       <div class="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-        <!-- Imagen en Gran Formato -->
         <div class="md:col-span-6 bg-slate-50 rounded-2xl p-5 flex items-center justify-center border border-slate-200 h-72 sm:h-80">
           <img
             id="detail-modal-img"
@@ -761,7 +754,6 @@
           />
         </div>
 
-        <!-- Información Detallada -->
         <div class="md:col-span-6 space-y-4">
           <div>
             <span id="detail-modal-stock-badge" class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-md uppercase mb-2">
@@ -816,19 +808,19 @@
 
   <script>
     // =========================================================================
-    // ESTADO CENTRAL DE LA APLICACIÓN (100% COMPATIBLE CON index.html)
+    // ESTADO CENTRAL DE LA APLICACIÓN
     // =========================================================================
     let state = {
       tasaCambio: 0,
       productos: [],
       hasUnsavedChanges: false,
-      sourceMode: "AUTO", // AUTO | LOCAL | GITHUB
+      sourceMode: "HYBRID", // LOCAL | GITHUB | HYBRID
       localFileHandle: null,
-      localCsvDirHandle: null, // Carpeta elegida por el usuario para guardar Inventario.csv
+      localCsvDirHandle: null, // Carpeta local asignada para Inventario.csv
       localImgDirHandle: null,
       githubSha: null,
-      inMemoryImages: {}, // { SKU: dataURL } para previsualización instantánea de fotos recién subidas
-      pendingImage: null   // { file, dataUrl, base64, ext, renamedFileName }
+      inMemoryImages: {},
+      pendingImage: null
     };
 
     const GITHUB_STORAGE_KEY = "hierro_sammy_github_cfg";
@@ -841,14 +833,121 @@
     };
 
     // =========================================================================
-    // INICIALIZACIÓN
+    // PERSISTENCIA DE CARPETA LOCAL ASIGNADA EN INDEXEDDB
+    // =========================================================================
+    const IDB_NAME = "HierroSammyAdminDB";
+    const IDB_STORE = "handles";
+
+    function openHandlesDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("IndexedDB no disponible"));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveHandleToIDB(key, handle) {
+      try {
+        const db = await openHandlesDB();
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(handle, key);
+        await new Promise((res, rej) => {
+          tx.oncomplete = res;
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (e) {
+        console.warn("No se pudo guardar handle en IndexedDB:", e);
+      }
+    }
+
+    async function loadHandleFromIDB(key) {
+      try {
+        const db = await openHandlesDB();
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(key);
+        return await new Promise((res, rej) => {
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => rej(req.error);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function ensureReadPermission(handle, askIfNeeded = false) {
+      if (!handle || !handle.queryPermission) return false;
+      let perm = await handle.queryPermission({ mode: "read" });
+      if (perm === "granted") return true;
+      if (askIfNeeded && handle.requestPermission) {
+        perm = await handle.requestPermission({ mode: "read" });
+        return perm === "granted";
+      }
+      return false;
+    }
+
+    async function ensureReadWritePermission(handle, askIfNeeded = false) {
+      if (!handle || !handle.queryPermission) return false;
+      let perm = await handle.queryPermission({ mode: "readwrite" });
+      if (perm === "granted") return true;
+      if (askIfNeeded && handle.requestPermission) {
+        perm = await handle.requestPermission({ mode: "readwrite" });
+        return perm === "granted";
+      }
+      return false;
+    }
+
+    function updateAssignedFolderUI() {
+      const btnAssign = document.getElementById("btn-assign-local-folder");
+      const btnSave = document.getElementById("btn-save-local-folder");
+      const btnChange = document.getElementById("btn-change-local-folder");
+
+      if (state.localCsvDirHandle) {
+        if (btnAssign) {
+          btnAssign.innerHTML = `<span>📁 Carpeta: ${state.localCsvDirHandle.name}/</span>`;
+          btnAssign.title = `Carpeta local asignada: ${state.localCsvDirHandle.name}/ (clic para cambiar)`;
+        }
+        if (btnSave) {
+          btnSave.innerHTML = `<span>💾 Guardar en ${state.localCsvDirHandle.name}/</span>`;
+        }
+        if (btnChange) {
+          btnChange.classList.remove("hidden");
+        }
+      }
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN: TOMAR DATOS DESDE CARPETA LOCAL ASIGNADA Y GITHUB
     // =========================================================================
     async function initAdminPanel() {
       loadGithubSettingsFromStorage();
-      await autoLoadInitialCsv();
+
+      const savedDir = await loadHandleFromIDB("localCsvDir");
+      if (savedDir) {
+        state.localCsvDirHandle = savedDir;
+        updateAssignedFolderUI();
+      }
+
+      const savedImgDir = await loadHandleFromIDB("localImgDir");
+      if (savedImgDir) {
+        state.localImgDirHandle = savedImgDir;
+        const btnImg = document.getElementById("btn-connect-img-dir");
+        if (btnImg) {
+          btnImg.classList.remove("bg-slate-100", "text-slate-800");
+          btnImg.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-300");
+          btnImg.innerHTML = `<span>🖼️ Carpeta: ${savedImgDir.name}/</span>`;
+        }
+      }
+
+      await syncLocalAndGithub(true);
       refreshAllUI();
 
-      // Permitir cerrar la ventana modal de detalle con la tecla Escape
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeImageDetailModal();
@@ -856,36 +955,136 @@
       });
     }
 
-    async function autoLoadInitialCsv() {
-      const localCandidates = [
-        `./Inventario.csv?v=${Date.now()}`,
-        `Inventario.csv?v=${Date.now()}`,
-        `../Inventario.csv?v=${Date.now()}`
-      ];
+    async function readCsvFromAssignedLocalFolder(askPermission = false) {
+      if (!state.localCsvDirHandle) return null;
+      const hasPerm = await ensureReadPermission(state.localCsvDirHandle, askPermission);
+      if (!hasPerm) return null;
 
-      for (const url of localCandidates) {
-        try {
-          const res = await fetch(url, { cache: "no-store" });
-          if (res.ok) {
-            const text = await res.text();
-            if (text && text.trim().length > 0) {
-              parseCsvText(text);
-              setSourceStatus("LOCAL", "Inventario.csv (Carpeta Local)", "Cargado automáticamente desde el directorio del proyecto.");
-              return;
-            }
-          }
-        } catch (e) { /* Continuar con respaldo GitHub */ }
+      try {
+        const fileHandle = await state.localCsvDirHandle.getFileHandle("Inventario.csv", { create: false });
+        state.localFileHandle = fileHandle;
+        const file = await fileHandle.getFile();
+        return await file.text();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function fetchGithubCsvText() {
+      const { owner, repo, branch, csvPath, token } = githubConfig;
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${csvPath}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+
+      try {
+        const headers = { Accept: "application/vnd.github.v3+json" };
+        if (token) headers.Authorization = `Bearer ${token}`;
+
+        const res = await fetch(apiUrl, { headers, cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          state.githubSha = data.sha;
+          return base64ToUtf8(data.content);
+        }
+      } catch (e) {}
+
+      // Respaldo raw.githubusercontent.com (útil si el rate limit de API restringe peticiones anónimas)
+      try {
+        const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${csvPath}?t=${Date.now()}`;
+        const rawRes = await fetch(rawUrl, { cache: "no-store" });
+        if (rawRes.ok) {
+          return await rawRes.text();
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    // Combina datos tomando como base la carpeta local asignada y completando/sincronizando con GitHub
+    function mergeLocalAndGithubDatasets(localParsed, ghParsed) {
+      if (localParsed && ghParsed) {
+        const tasa = localParsed.tasaCambio > 0 ? localParsed.tasaCambio : ghParsed.tasaCambio;
+        const map = new Map();
+
+        // Primero GitHub, luego Carpeta Local Asignada (prioriza cambios locales y suma/agrega faltantes de GitHub)
+        ghParsed.productos.forEach(p => {
+          map.set(p.codigo.toUpperCase(), { ...p });
+        });
+        localParsed.productos.forEach(p => {
+          const key = p.codigo.toUpperCase();
+          const existing = map.get(key);
+          map.set(key, {
+            ...(existing || {}),
+            ...p,
+            foto: p.foto || (existing ? existing.foto : "")
+          });
+        });
+
+        const productos = Array.from(map.values()).map(p => ({
+          ...p,
+          precioBs: Number(((p.precioUsd || 0) * tasa).toFixed(2))
+        }));
+
+        return { tasaCambio: tasa, productos };
       }
 
-      // Intentar respaldo desde GitHub si se abrió con file://
-      await loadFromGithub(true);
+      return localParsed || ghParsed || { tasaCambio: state.tasaCambio, productos: [] };
+    }
+
+    async function syncLocalAndGithub(silent = false) {
+      const localText = await readCsvFromAssignedLocalFolder(false);
+      const ghText = await fetchGithubCsvText();
+
+      const localParsed = localText ? parseCsvText(localText, false) : null;
+      const ghParsed = ghText ? parseCsvText(ghText, false) : null;
+
+      if (localParsed && ghParsed) {
+        const merged = mergeLocalAndGithubDatasets(localParsed, ghParsed);
+        state.tasaCambio = merged.tasaCambio;
+        state.productos = merged.productos;
+        markUnsaved(false);
+        setSourceStatus(
+          "HYBRID",
+          `Carpeta "${state.localCsvDirHandle.name}/" + GitHub`,
+          `Combinados ${state.productos.length} productos desde carpeta local y ${githubConfig.owner}/${githubConfig.repo}.`
+        );
+        if (!silent) showToast(`Sincronizados ${state.productos.length} productos (Carpeta Local + GitHub)`);
+      } else if (localParsed) {
+        state.tasaCambio = localParsed.tasaCambio;
+        state.productos = localParsed.productos;
+        markUnsaved(false);
+        setSourceStatus(
+          "LOCAL",
+          `Carpeta "${state.localCsvDirHandle.name}/Inventario.csv"`,
+          `Cargado desde carpeta local asignada (${state.productos.length} productos).`
+        );
+        if (!silent) showToast(`Cargado Inventario.csv desde "${state.localCsvDirHandle.name}/"`);
+      } else if (ghParsed) {
+        state.tasaCambio = ghParsed.tasaCambio;
+        state.productos = ghParsed.productos;
+        markUnsaved(false);
+        setSourceStatus(
+          "GITHUB",
+          `${githubConfig.owner}/${githubConfig.repo} (${githubConfig.branch})`,
+          `Cargado desde GitHub (${state.productos.length} productos).${state.localCsvDirHandle ? ` (Sin acceso activo a "${state.localCsvDirHandle.name}/")` : ""}`
+        );
+        if (!silent) showToast(`Cargado inventario desde GitHub (${state.productos.length} productos)`);
+      } else {
+        setSourceStatus(
+          "LOCAL",
+          "Sin fuente activa",
+          "Haz clic en 'Asignar Carpeta Local' o 'Cargar GitHub' para obtener los datos."
+        );
+        if (!silent) showToast("No se encontró Inventario.csv en carpeta local ni en GitHub", "error");
+      }
+
+      refreshAllUI();
     }
 
     function setSourceStatus(mode, label, detail) {
       state.sourceMode = mode;
       document.getElementById("active-source-label").textContent = label;
       document.getElementById("active-source-detail").textContent = detail;
-      document.getElementById("source-badge-icon").textContent = mode === "GITHUB" ? "☁️" : "📂";
+      document.getElementById("source-badge-icon").textContent =
+        mode === "GITHUB" ? "☁️" : mode === "HYBRID" ? "🔄" : "📂";
     }
 
     function markUnsaved(flag = true) {
@@ -894,7 +1093,7 @@
     }
 
     // =========================================================================
-    // PARSER Y GENERADOR DE Inventario.csv (FORMATO EXACTO DE index.html)
+    // PARSER Y GENERADOR DE Inventario.csv
     // =========================================================================
     function parseNumericValue(rawStr) {
       if (rawStr === undefined || rawStr === null) return 0;
@@ -920,8 +1119,8 @@
         .trim();
     }
 
-    function parseCsvText(text) {
-      const cleanText = text.replace(/^\uFEFF/, "");
+    function parseCsvText(text, applyToState = true) {
+      const cleanText = String(text || "").replace(/^\uFEFF/, "");
       const firstLine = cleanText.split(/\r?\n/)[0] || "";
       const delimiter = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ";" : ",";
 
@@ -955,8 +1154,9 @@
       }
 
       if (rows.length < 2) {
-        state.productos = [];
-        return;
+        const emptyResult = { tasaCambio: 0, productos: [] };
+        if (applyToState) state.productos = [];
+        return emptyResult;
       }
 
       let headerRowIndex = 0;
@@ -986,11 +1186,12 @@
       const bsCol = findCol(["PRECIO BS", "BOLIVARES", "PRECIO BCV", "BS"], 6);
       const imgCol = findCol(["FOTO", "IMAGEN", "URL", "IMG"], 7);
 
+      let tasaCambio = 0;
       if (tasaCol !== -1) {
         for (let i = headerRowIndex + 1; i < rows.length; i++) {
           const val = parseNumericValue(rows[i][tasaCol]);
           if (val > 0) {
-            state.tasaCambio = Number(val.toFixed(4));
+            tasaCambio = Number(val.toFixed(4));
             break;
           }
         }
@@ -1012,8 +1213,8 @@
         const precioBsCsv = parseNumericValue(cols[bsCol]);
         const foto = (cols[imgCol] || "").trim();
 
-        if (precioUsd === 0 && precioBsCsv > 0 && state.tasaCambio > 0) {
-          precioUsd = precioBsCsv / state.tasaCambio;
+        if (precioUsd === 0 && precioBsCsv > 0 && tasaCambio > 0) {
+          precioUsd = precioBsCsv / tasaCambio;
         }
 
         items.push({
@@ -1023,13 +1224,18 @@
           descripcion,
           stock,
           precioUsd: Number(precioUsd.toFixed(2)),
-          precioBs: Number((precioUsd * state.tasaCambio).toFixed(2)),
+          precioBs: Number((precioUsd * tasaCambio).toFixed(2)),
           foto
         });
       }
 
-      state.productos = items;
-      markUnsaved(false);
+      const result = { tasaCambio, productos: items };
+      if (applyToState) {
+        state.tasaCambio = tasaCambio;
+        state.productos = items;
+        markUnsaved(false);
+      }
+      return result;
     }
 
     function escapeCsvCell(val) {
@@ -1040,7 +1246,6 @@
       return str;
     }
 
-    // Genera el CSV exacto con columnas compatibles con index.html y Excel español (;)
     function buildCsvContent() {
       const header = [
         "CODIGO",
@@ -1056,7 +1261,7 @@
 
       const tasaStr = state.tasaCambio > 0 ? state.tasaCambio.toFixed(2) : "0.00";
 
-      const lines = state.productos.map((p, idx) => {
+      const lines = state.productos.map((p) => {
         const precioUsdStr = Number(p.precioUsd || 0).toFixed(2);
         const precioBsStr = Number((p.precioUsd || 0) * state.tasaCambio).toFixed(2);
         return [
@@ -1068,7 +1273,7 @@
           escapeCsvCell(precioUsdStr),
           escapeCsvCell(precioBsStr),
           escapeCsvCell(p.foto),
-          idx === 0 ? escapeCsvCell(tasaStr) : escapeCsvCell(tasaStr)
+          escapeCsvCell(tasaStr)
         ].join(";");
       });
 
@@ -1076,67 +1281,56 @@
     }
 
     // =========================================================================
-    // FLUJO LOCAL: ABRIR, ELEGIR CARPETA DESTINO Y GUARDAR Inventario.csv
+    // FLUJO CARPETA LOCAL ASIGNADA: ASIGNAR, LEER Y GUARDAR Inventario.csv
     // =========================================================================
-    async function openLocalCsvFile() {
-      if ("showOpenFilePicker" in window) {
-        try {
-          const [handle] = await window.showOpenFilePicker({
-            types: [{ description: "Archivo CSV de Inventario", accept: { "text/csv": [".csv"] } }],
-            multiple: false
-          });
-          const file = await handle.getFile();
+    async function assignOrReloadLocalFolder(forcePick = false) {
+      if (!("showDirectoryPicker" in window)) {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".csv,text/csv";
+        input.onchange = async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
           const text = await file.text();
-          state.localFileHandle = handle;
-          parseCsvText(text);
-          setSourceStatus("LOCAL", file.name, "Archivo vinculado localmente: puedes guardar cambios directamente sobre este archivo.");
+          parseCsvText(text, true);
+          setSourceStatus("LOCAL", file.name, `Cargado desde disco (${state.productos.length} productos).`);
           refreshAllUI();
-          showToast(`Cargado ${file.name} (${state.productos.length} productos)`);
-          return;
-        } catch (err) {
-          if (err.name === "AbortError") return;
-        }
+          showToast(`Cargado ${file.name}`);
+        };
+        input.click();
+        return;
       }
 
-      // Respaldo clásico <input type="file">
-      const input = document.createElement("input");
-      input.type = "file";
-      input.accept = ".csv,text/csv";
-      input.onchange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const text = await file.text();
-        state.localFileHandle = null;
-        parseCsvText(text);
-        setSourceStatus("LOCAL", file.name, "Cargado desde disco. Al guardar se descargará Inventario.csv actualizado.");
-        refreshAllUI();
-        showToast(`Cargado ${file.name} (${state.productos.length} productos)`);
-      };
-      input.click();
+      if (!state.localCsvDirHandle || forcePick) {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+          state.localCsvDirHandle = dirHandle;
+          await saveHandleToIDB("localCsvDir", dirHandle);
+          updateAssignedFolderUI();
+        } catch (err) {
+          if (err.name !== "AbortError") {
+            showToast("No se pudo asignar la carpeta local", "error");
+          }
+          return;
+        }
+      } else {
+        await ensureReadPermission(state.localCsvDirHandle, true);
+      }
+
+      await syncLocalAndGithub(false);
     }
 
-    // Seleccionar o cambiar carpeta local destino para guardar Inventario.csv
     async function selectLocalCsvFolder(forcePick = false) {
-      if (!("showDirectoryPicker" in window)) {
-        return false;
-      }
-      if (state.localCsvDirHandle && !forcePick) {
-        return true;
-      }
+      if (!("showDirectoryPicker" in window)) return false;
+      if (state.localCsvDirHandle && !forcePick) return true;
+
       try {
         const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
         state.localCsvDirHandle = dirHandle;
-        const btnSave = document.getElementById("btn-save-local-folder");
-        const btnChange = document.getElementById("btn-change-local-folder");
-        if (btnSave) {
-          btnSave.innerHTML = `<span>💾 Guardar en local (${dirHandle.name}/)</span>`;
-          btnSave.title = `Guardar Inventario.csv en la carpeta ${dirHandle.name}`;
-        }
-        if (btnChange) {
-          btnChange.classList.remove("hidden");
-        }
+        await saveHandleToIDB("localCsvDir", dirHandle);
+        updateAssignedFolderUI();
         if (forcePick) {
-          showToast(`Carpeta destino ajustada a "${dirHandle.name}/" para Inventario.csv`);
+          showToast(`Carpeta local asignada: "${dirHandle.name}/"`);
         }
         return true;
       } catch (err) {
@@ -1147,59 +1341,41 @@
       }
     }
 
-    // Guardar Inventario.csv eligiendo carpeta (o usando la carpeta/archivo ya vinculado)
     async function saveInLocalFolder(silentIfUnconfigured = false) {
       const csvContent = buildCsvContent();
 
-      // 1. Si no tiene carpeta elegida y no es guardado automático silencioso, pedir seleccionar carpeta
-      if (!state.localCsvDirHandle && !state.localFileHandle && !silentIfUnconfigured) {
+      if (!state.localCsvDirHandle && !silentIfUnconfigured) {
         if ("showDirectoryPicker" in window) {
           const picked = await selectLocalCsvFolder(false);
-          if (!picked) return false; // Usuario canceló el selector
+          if (!picked) return false;
         }
       }
 
-      // 2. Guardar dentro de la carpeta seleccionada con nombre exacto "Inventario.csv"
       if (state.localCsvDirHandle) {
-        try {
-          const fileHandle = await state.localCsvDirHandle.getFileHandle("Inventario.csv", { create: true });
-          const writable = await fileHandle.createWritable();
-          await writable.write(csvContent);
-          await writable.close();
-          state.localFileHandle = fileHandle;
-          markUnsaved(false);
-          setSourceStatus(
-            "LOCAL",
-            `${state.localCsvDirHandle.name}/Inventario.csv`,
-            `Guardado localmente en la carpeta "${state.localCsvDirHandle.name}".`
-          );
-          showToast(`💾 Inventario.csv guardado en "${state.localCsvDirHandle.name}/"`);
-          return true;
-        } catch (err) {
-          console.warn("Error escribiendo en carpeta seleccionada:", err);
+        const canWrite = await ensureReadWritePermission(state.localCsvDirHandle, !silentIfUnconfigured);
+        if (canWrite) {
+          try {
+            const fileHandle = await state.localCsvDirHandle.getFileHandle("Inventario.csv", { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(csvContent);
+            await writable.close();
+            state.localFileHandle = fileHandle;
+            markUnsaved(false);
+            setSourceStatus(
+              "LOCAL",
+              `${state.localCsvDirHandle.name}/Inventario.csv`,
+              `Guardado en la carpeta local asignada "${state.localCsvDirHandle.name}/".`
+            );
+            showToast(`💾 Inventario.csv guardado en "${state.localCsvDirHandle.name}/"`);
+            return true;
+          } catch (err) {
+            console.warn("Error escribiendo en carpeta local asignada:", err);
+          }
         }
       }
 
-      // 3. Si abrió el archivo directamente con showOpenFilePicker
-      if (state.localFileHandle && "createWritable" in state.localFileHandle) {
-        try {
-          const writable = await state.localFileHandle.createWritable();
-          await writable.write(csvContent);
-          await writable.close();
-          markUnsaved(false);
-          showToast("💾 Inventario.csv sobrescrito en tu carpeta local");
-          return true;
-        } catch (err) {
-          console.warn("No se pudo sobrescribir directamente, usando descarga:", err);
-        }
-      }
+      if (silentIfUnconfigured) return false;
 
-      // Si es guardado automático silencioso y no hay carpeta/archivo vinculado aún, no forzar descarga
-      if (silentIfUnconfigured) {
-        return false;
-      }
-
-      // 4. Respaldo: descarga directa como Inventario.csv si el navegador no soporta File System Access API
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1216,17 +1392,18 @@
 
     async function connectLocalImgFolder() {
       if (!("showDirectoryPicker" in window)) {
-        showToast("Tu navegador no soporta vinculación directa de carpetas; las imágenes se descargarán renombradas como SKU.ext", "info");
+        showToast("Tu navegador no soporta vinculación directa de carpetas; las imágenes se descargarán como SKU.ext", "info");
         return;
       }
       try {
         const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
         state.localImgDirHandle = dirHandle;
+        await saveHandleToIDB("localImgDir", dirHandle);
         const btn = document.getElementById("btn-connect-img-dir");
         btn.classList.remove("bg-slate-100", "text-slate-800");
         btn.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-300");
         btn.innerHTML = `<span>🖼️ Carpeta: ${dirHandle.name}/</span>`;
-        showToast(`Carpeta "${dirHandle.name}" vinculada para guardar imágenes por SKU`);
+        showToast(`Carpeta "${dirHandle.name}/" vinculada para imágenes por SKU`);
       } catch (err) {
         if (err.name !== "AbortError") {
           showToast("No se pudo vincular la carpeta IMG", "error");
@@ -1290,31 +1467,20 @@
     }
 
     async function loadFromGithub(silent = false) {
-      const { owner, repo, branch, csvPath, token } = githubConfig;
-      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${csvPath}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
-
-      try {
-        const headers = { Accept: "application/vnd.github.v3+json" };
-        if (token) headers.Authorization = `Bearer ${token}`;
-
-        const res = await fetch(apiUrl, { headers, cache: "no-store" });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const data = await res.json();
-        state.githubSha = data.sha;
-        const decodedCsv = base64ToUtf8(data.content);
-        parseCsvText(decodedCsv);
-        setSourceStatus("GITHUB", `${owner}/${repo} (${branch})`, `Sincronizado con GitHub • SHA: ${data.sha.slice(0, 7)}`);
-        refreshAllUI();
-        if (!silent) showToast(`Inventario cargado desde GitHub (${state.productos.length} productos)`);
-      } catch (err) {
-        if (!silent) {
-          showToast(`Error al cargar desde GitHub: ${err.message}`, "error");
-        } else {
-          setSourceStatus("LOCAL", "Sin archivo cargado", "Haz clic en 'Abrir Inventario.csv' o 'Cargar GitHub' para comenzar.");
-        }
+      const ghText = await fetchGithubCsvText();
+      if (!ghText) {
+        if (!silent) showToast("No se pudo cargar Inventario.csv desde GitHub", "error");
+        return;
       }
+
+      parseCsvText(ghText, true);
+      setSourceStatus(
+        "GITHUB",
+        `${githubConfig.owner}/${githubConfig.repo} (${githubConfig.branch})`,
+        `Sincronizado con GitHub • ${state.productos.length} productos`
+      );
+      refreshAllUI();
+      if (!silent) showToast(`Inventario cargado desde GitHub (${state.productos.length} productos)`);
     }
 
     async function publishToGithub(silentNoToken = false) {
@@ -1335,7 +1501,6 @@
       };
 
       try {
-        // Obtener el SHA más reciente antes del commit para evitar conflictos 409
         const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers });
         let currentSha = state.githubSha;
         if (checkRes.ok) {
@@ -1366,7 +1531,7 @@
         state.githubSha = result.content.sha;
         markUnsaved(false);
         setSourceStatus("GITHUB", `${owner}/${repo} (${branch})`, `Publicado en GitHub • Commit: ${result.commit.sha.slice(0, 7)}`);
-        showToast("🚀 ¡Inventario publicado en GitHub! El catálogo web ya está actualizado.");
+        showToast("🚀 ¡Inventario publicado en GitHub!");
         return true;
       } catch (err) {
         showToast(`Error al publicar en GitHub: ${err.message}`, "error");
@@ -1391,7 +1556,7 @@
 
       markUnsaved(true);
       refreshAllUI();
-      showToast(`Tasa BCV actualizada a ${state.tasaCambio.toLocaleString("es-VE", { minimumFractionDigits: 2 })} Bs. en todo el catálogo`);
+      showToast(`Tasa BCV actualizada a ${state.tasaCambio.toLocaleString("es-VE", { minimumFractionDigits: 2 })} Bs.`);
     }
 
     // =========================================================================
@@ -1416,6 +1581,7 @@
             `img/${cleanName}`,
             `../IMG/${cleanName}`,
             `../img/${cleanName}`,
+            `https://raw.githubusercontent.com/${githubConfig.owner}/${githubConfig.repo}/${githubConfig.branch}/img/${cleanName}`,
             rawFoto
           );
         }
@@ -1425,7 +1591,8 @@
         candidates.push(
           `IMG/${sku}.jpg`, `IMG/${sku}.png`, `IMG/${sku}.webp`,
           `img/${sku}.jpg`, `img/${sku}.png`, `img/${sku}.webp`,
-          `../IMG/${sku}.jpg`, `../img/${sku}.jpg`
+          `https://raw.githubusercontent.com/${githubConfig.owner}/${githubConfig.repo}/${githubConfig.branch}/img/${sku}.jpg`,
+          `https://raw.githubusercontent.com/${githubConfig.owner}/${githubConfig.repo}/${githubConfig.branch}/img/${sku}.png`
         );
       }
 
@@ -1471,7 +1638,6 @@
         const base64 = dataUrl.split(",")[1];
         state.pendingImage = { file, dataUrl, base64, ext, renamedFileName };
 
-        // Actualizar ruta automáticamente a IMG/SKU.ext (compatible con carpeta IMG/ y GitHub img/)
         document.getElementById("field-photo-path").value = `IMG/${renamedFileName}`;
         document.getElementById("renamed-file-badge").textContent = `IMG/${renamedFileName}`;
         document.getElementById("pending-image-filename").textContent = renamedFileName;
@@ -1486,21 +1652,19 @@
       if (!state.pendingImage) return;
       const { file, renamedFileName } = state.pendingImage;
 
-      // Si vinculó la carpeta IMG con File System Access API
       if (state.localImgDirHandle) {
         try {
           const fileHandle = await state.localImgDirHandle.getFileHandle(renamedFileName, { create: true });
           const writable = await fileHandle.createWritable();
           await writable.write(file);
           await writable.close();
-          showToast(`✔ Imagen guardada como ${renamedFileName} dentro de tu carpeta vinculada`);
+          showToast(`✔ Imagen guardada como ${renamedFileName} en "${state.localImgDirHandle.name}/"`);
           return;
         } catch (err) {
           console.warn("Fallo escritura directa en carpeta IMG:", err);
         }
       }
 
-      // Descarga directa renombrada exactamente como SKU.ext
       const url = URL.createObjectURL(file);
       const a = document.createElement("a");
       a.href = url;
@@ -1525,7 +1689,6 @@
         return false;
       }
 
-      // En GitHub la carpeta es img/ (en minúscula, según la ruta de index.html)
       const ghImgPath = `img/${renamedFileName}`;
       const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${ghImgPath}`;
       const headers = {
@@ -1672,7 +1835,6 @@
 
         return `
           <tr class="hover:bg-slate-50/90 transition">
-            <!-- Imagen Interactiva para Vista Ampliada -->
             <td class="py-2.5 px-4">
               <div
                 onclick="openImageDetailModal('${safeSku}')"
@@ -1690,39 +1852,33 @@
               </div>
             </td>
 
-            <!-- SKU -->
             <td class="py-2.5 px-3 font-mono font-extrabold text-xs text-brand-primary whitespace-nowrap">
               ${item.codigo}
             </td>
 
-            <!-- Producto -->
             <td class="py-2.5 px-3 max-w-xs">
               <div class="font-bold text-slate-900 text-xs sm:text-sm line-clamp-1">${item.producto}</div>
               <div class="text-[11px] text-slate-500 line-clamp-1">${item.descripcion || "Sin especificaciones"}</div>
             </td>
 
-            <!-- Categoría -->
             <td class="py-2.5 px-3 whitespace-nowrap">
               <span class="bg-brand-secondary/10 text-brand-secondary text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg">
                 ${item.categoria}
               </span>
             </td>
 
-            <!-- Stock Rápido (Solo lectura; se edita en el modal de producto) -->
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
               <input
                 type="number"
                 readonly
                 tabindex="-1"
                 value="${item.stock}"
-                title="Cantidad en inventario (edítala en Editar Producto)"
                 class="w-16 text-center border ${stockStyle} rounded-lg py-1 text-xs font-extrabold cursor-default select-none focus:outline-none"
               />
             </td>
 
-            <!-- Precio USD (Solo lectura; se edita en el modal de producto) -->
             <td class="py-2.5 px-3 text-right whitespace-nowrap">
-              <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-lg px-2 py-1" title="Precio en USD (edítalo en Editar Producto)">
+              <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-lg px-2 py-1">
                 <span class="text-xs font-bold text-slate-400 mr-1">$</span>
                 <input
                   type="number"
@@ -1734,12 +1890,10 @@
               </div>
             </td>
 
-            <!-- Precio Bs Calculado -->
             <td class="py-2.5 px-3 text-right whitespace-nowrap font-bold text-xs text-slate-700">
               Bs. ${bsPrice.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </td>
 
-            <!-- Acciones -->
             <td class="py-2.5 px-4 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1.5">
                 <button
@@ -1882,7 +2036,6 @@
         return;
       }
 
-      // Validar SKU duplicado
       const duplicate = state.productos.find(p => p.codigo.toUpperCase() === codigo && p.codigo !== originalSku);
       if (duplicate) {
         showToast(`Ya existe un producto con el código ${codigo}`, "error");
@@ -1921,7 +2074,6 @@
       closeProductModal();
       refreshAllUI();
 
-      // Ejecutar automáticamente las funciones de "Guardar en local" y "Actualizar inventario"
       if (state.pendingImage && state.localImgDirHandle) {
         await savePendingImageLocally();
       }
@@ -1935,7 +2087,7 @@
     }
 
     // =========================================================================
-    // ELIMINAR PRODUCTO CON MODAL DE CONFIRMACIÓN
+    // ELIMINAR PRODUCTO
     // =========================================================================
     function confirmDeleteProduct(sku) {
       const item = state.productos.find(p => p.codigo === sku);
@@ -1962,7 +2114,7 @@
     }
 
     // =========================================================================
-    // MODAL DE VISTA AMPLIADA DE IMAGEN Y DETALLE DEL PRODUCTO
+    // MODAL DE VISTA AMPLIADA DE IMAGEN Y DETALLE
     // =========================================================================
     function openImageDetailModal(sku) {
       const item = state.productos.find(p => p.codigo === sku);
