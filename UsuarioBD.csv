@@ -1,3 +1,3 @@
-﻿id;usuario;clave;nombre;rol;estado
-"USR-1796003918108";"Ardiazv13";"123456";"Armando Diaz";"CAJERO";"ACTIVO"
-"USR-1796010220900";"Betav10";"1234";"Betania Valdez";"ADMIN";"ACTIVO"
+﻿USUARIO;CLAVE;NOMBRE;ROL;ESTADO
+"Ardiazv13";"123456";"Armando Diaz";"CAJERO";"ACTIVO"
+"Betav10";"1234";"Betania Valdez";"CAJERO";"INACTIVO"
