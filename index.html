@@ -41,6 +41,7 @@
     .font-display {
       font-family: 'Barlow', sans-serif;
     }
+    /* Ocultar barra de scroll en pestañas horizontales manteniendo funcionalidad */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -59,7 +60,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP UTILITY BAR -->
+  <!-- TOP UTILITY BAR (Estilo Retail / MultiMax) -->
   <div class="bg-brand-dark text-white text-xs border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
@@ -73,6 +74,7 @@
       </div>
 
       <div class="flex items-center gap-3">
+        <!-- Selector de Moneda -->
         <div class="flex items-center bg-white/10 p-0.5 rounded-lg" role="group">
           <button onclick="setCurrencyMode('BOTH')" id="btn-curr-BOTH" class="curr-btn px-2.5 py-0.5 rounded-md text-[11px] font-bold transition bg-brand-accent text-white cursor-pointer">
             $ + Bs.
@@ -88,17 +90,18 @@
     </div>
   </div>
 
-  <!-- MAIN HEADER -->
+  <!-- MAIN HEADER (Estilo E-Commerce MultiMax) -->
   <header class="bg-brand-primary text-white sticky top-0 z-40 shadow-lg">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-3.5">
-
+      
+      <!-- Logo & H1 Oficial -->
       <div class="flex items-center justify-between w-full lg:w-auto">
         <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-3 group">
           <div class="bg-white p-1.5 rounded-xl shadow-md flex items-center justify-center transition-transform group-hover:scale-105">
-            <img
-              src="https://i.ibb.co/9kJ1CHYC/logo-transparete.png"
+            <img 
+              src="https://i.ibb.co/9kJ1CHYC/logo-transparete.png" 
               onerror="this.src='img/logo.png'"
-              alt="Logo Hierro Sammy, C.A"
+              alt="Logo Hierro Sammy, C.A" 
               class="h-10 sm:h-12 w-auto object-contain"
             />
           </div>
@@ -112,6 +115,7 @@
           </div>
         </a>
 
+        <!-- Botón Carrito Móvil -->
         <button onclick="toggleCartDrawer()" class="lg:hidden relative bg-brand-accent hover:bg-brand-accentHover text-white p-2.5 rounded-xl font-bold flex items-center gap-1.5 shadow-md cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -120,7 +124,7 @@
         </button>
       </div>
 
-      <!-- Barra de Búsqueda -->
+      <!-- Barra de Búsqueda Central Protagonista -->
       <div class="w-full lg:flex-1 lg:max-w-2xl">
         <div class="relative flex items-center">
           <input
@@ -139,7 +143,7 @@
         </div>
       </div>
 
-      <!-- Acciones Rápidas Desktop -->
+      <!-- Acciones Rápidas Desktop (Asesor & Carrito) -->
       <div class="hidden lg:flex items-center gap-3">
         <a href="https://wa.me/584144077442" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 bg-white/10 hover:bg-white/15 px-3.5 py-2 rounded-xl border border-white/15 transition">
           <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
@@ -165,15 +169,17 @@
       </div>
     </div>
 
-    <!-- BARRA DE CATEGORÍAS -->
+    <!-- BARRA DE CATEGORÍAS HORIZONTAL (Estilo Navegación Retail) -->
     <nav class="bg-brand-secondary border-t border-white/10">
       <div class="max-w-7xl mx-auto px-4">
-        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2"></div>
+        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
+          <!-- Renderizado dinámico desde Inventario.csv -->
+        </div>
       </div>
     </nav>
   </header>
 
-  <!-- HERO BANNER -->
+  <!-- HERO BANNER PROMOCIONAL (Estilo Carrusel/Banner Retail MultiMax) -->
   <section class="max-w-7xl w-full mx-auto px-4 pt-6">
     <div class="bg-gradient-to-r from-brand-primary via-brand-secondary to-brand-primary rounded-2xl p-6 sm:p-9 text-white shadow-lg relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-6 border border-slate-200/20">
       <div class="max-w-2xl z-10 text-center lg:text-left">
@@ -196,6 +202,7 @@
         </div>
       </div>
 
+      <!-- Tarjetas de Resumen Rápido -->
       <div class="grid grid-cols-2 gap-3 w-full max-w-sm z-10">
         <div class="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-xl">
           <div class="text-slate-300 text-xs font-semibold uppercase">Catálogo Total</div>
@@ -211,8 +218,10 @@
     </div>
   </section>
 
-  <!-- CONTENIDO PRINCIPAL -->
+  <!-- CONTENIDO PRINCIPAL: GRILLA DE PRODUCTOS -->
   <main id="catalogo-section" class="flex-1 max-w-7xl w-full mx-auto px-4 py-7">
+    
+    <!-- Barra de Control y Ordenamiento -->
     <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs mb-6 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2">
         <span class="w-2 h-6 bg-brand-accent rounded-full"></span>
@@ -239,8 +248,10 @@
       </div>
     </div>
 
+    <!-- Grilla de Tarjetas Estilo Retail -->
     <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
 
+    <!-- Estado Vacío / Diagnóstico CSV -->
     <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center my-6 shadow-xs">
       <div class="text-4xl mb-3">📦</div>
       <h3 class="font-display font-extrabold text-2xl uppercase text-brand-primary mb-1">No se encontraron productos</h3>
@@ -254,7 +265,7 @@
     </div>
   </main>
 
-  <!-- FOOTER -->
+  <!-- FOOTER CORPORATIVO -->
   <footer class="bg-brand-dark text-slate-300 border-t-4 border-brand-accent mt-12">
     <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
       <div>
@@ -279,7 +290,7 @@
           </li>
           <li class="flex items-center gap-2">
             <span class="text-brand-accent font-bold">Teléfono / WhatsApp:</span>
-            <a href="https://wa.me/584144077442" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-mono font-bold">+58 414-4077442</a>
+            <a href="https://wa.me/584144077442" target="_blank" class="text-emerald-400 hover:underline font-mono font-bold">+58 414-4077442</a>
           </li>
         </ul>
       </div>
@@ -299,7 +310,7 @@
     </div>
   </footer>
 
-  <!-- MODAL DETALLE DE PRODUCTO -->
+  <!-- MODAL DE DETALLE DE PRODUCTO -->
   <div id="product-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="bg-brand-primary text-white px-5 py-3.5 flex items-center justify-between">
@@ -338,7 +349,7 @@
     </div>
   </div>
 
-  <!-- DRAWER LATERAL COTIZACIÓN -->
+  <!-- DRAWER LATERAL: LISTA DE COTIZACIÓN / PEDIDO WHATSAPP -->
   <div id="cart-drawer-overlay" onclick="toggleCartDrawer()" class="fixed inset-0 z-50 hidden bg-slate-950/60 transition-opacity"></div>
   <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
     <div class="bg-brand-primary text-white px-5 py-4 flex items-center justify-between">
@@ -355,19 +366,19 @@
 
     <div class="bg-white border-t border-slate-200 p-4 space-y-3">
       <div class="space-y-2">
-        <input
-          type="text"
-          id="customer-name"
+        <input 
+          type="text" 
+          id="customer-name" 
           oninput="validateQuoteForm()"
-          placeholder="Tu Nombre o Empresa *"
-          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium focus:outline-none focus:border-brand-primary"
+          placeholder="Tu Nombre o Empresa *" 
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium focus:outline-none focus:border-brand-primary" 
         />
-        <input
-          type="text"
-          id="customer-id"
+        <input 
+          type="text" 
+          id="customer-id" 
           oninput="validateQuoteForm()"
-          placeholder="Cédula o RIF (Ej: V-12345678 / J-12345678-9) *"
-          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium focus:outline-none focus:border-brand-primary"
+          placeholder="Cédula o RIF (Ej: V-12345678 / J-12345678-9) *" 
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium focus:outline-none focus:border-brand-primary" 
         />
       </div>
 
@@ -390,9 +401,9 @@
         <span id="whatsapp-validation-text">Completa tu Nombre y Cédula/RIF para enviar el pedido.</span>
       </div>
 
-      <button
+      <button 
         id="btn-send-whatsapp"
-        onclick="sendWhatsAppOrder()"
+        onclick="sendWhatsAppOrder()" 
         class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold uppercase py-3 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2"
       >
         Enviar Pedido a Armando Diaz (+584144077442)
@@ -400,10 +411,11 @@
     </div>
   </aside>
 
-  <!-- TOASTS -->
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
+    // Objeto JSON centralizado del catálogo
     let catalogJSON = {
       empresa: "Hierro Sammy, C.A",
       rif: "J-50055307-2",
@@ -422,42 +434,15 @@
 
     const config = {
       whatsappPhone: "584144077442",
+      // Rutas locales prioritarias y respaldo automático en GitHub (Ferreteria-HierroSammy)
       csvSources: [
         `./Inventario.csv?v=${Date.now()}`,
         `Inventario.csv?v=${Date.now()}`,
         `../Inventario.csv?v=${Date.now()}`,
-        `https://raw.githubusercontent.com/rescuesystemvnzla-oss/Ferreteria-Hierro-Sammy/main/Inventario.csv?v=${Date.now()}`
+        `https://raw.githubusercontent.com/rescuesystemvnzla-oss/Ferreteria-HierroSammy/main/Inventario.csv?v=${Date.now()}`,
+        `https://raw.githubusercontent.com/rescuesystemvnzla-oss/Ferreteria-HierroSammy/master/Inventario.csv?v=${Date.now()}`
       ]
     };
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function escapeJsSingleQuote(value) {
-      return String(value ?? "")
-        .replace(/\\/g, "\\\\")
-        .replace(/'/g, "\\'");
-    }
-
-    function sanitizeCartAgainstCatalog() {
-      if (!Array.isArray(cart) || cart.length === 0 || catalogJSON.productos.length === 0) return;
-
-      const adjusted = [];
-      for (const entry of cart) {
-        const prod = catalogJSON.productos.find(p => p.codigo === entry.codigo);
-        if (!prod || prod.stock <= 0) continue;
-        const clampedQty = Math.min(Math.max(1, parseInt(entry.qty, 10) || 1), prod.stock);
-        adjusted.push({ codigo: prod.codigo, qty: clampedQty });
-      }
-      cart = adjusted;
-      localStorage.setItem("hierro_sammy_cart", JSON.stringify(cart));
-    }
 
     async function initApp() {
       const savedCart = localStorage.getItem("hierro_sammy_cart");
@@ -466,7 +451,6 @@
       }
 
       await loadInventoryCsv();
-      sanitizeCartAgainstCatalog();
       updateHeaderUI();
       renderCategoryTabs();
       applyFilters();
@@ -474,6 +458,7 @@
       validateQuoteForm();
     }
 
+    // Resolución inteligente de rutas de imágenes (../img, ./img, URL externa o extensión automática)
     function resolveImageCandidates(rawFoto, sku) {
       const candidates = [];
       const cleanFoto = (rawFoto || "").trim();
@@ -483,6 +468,7 @@
         if (cleanFoto.startsWith("http://") || cleanFoto.startsWith("https://") || cleanFoto.startsWith("data:")) {
           candidates.push(cleanFoto);
         } else {
+          // Limpiar prefijos para reconstruir rutas tanto en ./img/ como en ../img/
           const fileName = cleanFoto.replace(/^(\.\.\/|\.\/)?(img\/)?/i, "");
           candidates.push(`../img/${fileName}`);
           candidates.push(`img/${fileName}`);
@@ -506,11 +492,12 @@
         );
       }
 
+      // Placeholder SVG embebido sin depender de internet
       const svgFallback = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
           <rect width="300" height="300" fill="#F1F5F9"/>
           <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#64748B" font-family="sans-serif" font-weight="bold" font-size="16">HIERRO SAMMY, C.A</text>
-          <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="12">${escapeHtml(cleanSku || 'Sin Imagen')}</text>
+          <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="12">${cleanSku || 'Sin Imagen'}</text>
         </svg>`
       );
       candidates.push(svgFallback);
@@ -518,9 +505,9 @@
       return [...new Set(candidates)];
     }
 
+    // Manejador de respaldo progresivo para etiquetas <img>
     function handleImgFallback(imgElement) {
-      let list = [];
-      try { list = JSON.parse(imgElement.dataset.fallbacks || "[]"); } catch (e) { list = []; }
+      const list = JSON.parse(imgElement.dataset.fallbacks || "[]");
       let idx = parseInt(imgElement.dataset.fallbackIdx || "0", 10) + 1;
       if (idx < list.length) {
         imgElement.dataset.fallbackIdx = idx;
@@ -743,16 +730,15 @@
         const count = cat === "TODOS"
           ? catalogJSON.productos.length
           : catalogJSON.productos.filter(p => p.categoria === cat).length;
-        const safeJsCat = escapeJsSingleQuote(cat);
-        const safeHtmlCat = escapeHtml(cat);
+        const safeCat = cat.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
         return `
-          <button onclick="selectCategory('${safeJsCat}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase transition flex items-center gap-1.5 cursor-pointer ${
+          <button onclick="selectCategory('${safeCat}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase transition flex items-center gap-1.5 cursor-pointer ${
             isActive
               ? "bg-brand-accent text-white shadow-xs"
               : "text-slate-200 hover:bg-white/10 hover:text-white"
           }">
-            <span>${safeHtmlCat}</span>
+            <span>${cat}</span>
             <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? "bg-black/20 text-white" : "bg-white/10 text-slate-300"}">${count}</span>
           </button>
         `;
@@ -825,12 +811,8 @@
 
       grid.innerHTML = list.map(item => {
         const status = getProductStockStatus(item);
-        const safeJsCode = escapeJsSingleQuote(item.codigo);
-        const safeCodeHtml = escapeHtml(item.codigo);
-        const safeNameHtml = escapeHtml(item.producto);
-        const safeCatHtml = escapeHtml(item.categoria);
-        const safeDescHtml = escapeHtml(item.descripcion || "Producto de calidad garantizada Hierro Sammy.");
-        const fallbacksAttr = escapeHtml(JSON.stringify(item.imagenesFallback));
+        const safeCode = item.codigo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const fallbacksAttr = JSON.stringify(item.imagenesFallback).replace(/"/g, "&quot;");
 
         let badgeHtml = `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">Disponible (${item.stock})</span>`;
         if (status === "AGOTADO") {
@@ -853,7 +835,7 @@
             </div>`;
         }
 
-        let actionBtn = `<button onclick="addToCart('${safeJsCode}')" class="w-full bg-brand-accent hover:bg-brand-accentHover text-white font-bold py-2.5 px-3 rounded-xl text-xs uppercase transition shadow-xs cursor-pointer">+ Agregar al Pedido</button>`;
+        let actionBtn = `<button onclick="addToCart('${safeCode}')" class="w-full bg-brand-accent hover:bg-brand-accentHover text-white font-bold py-2.5 px-3 rounded-xl text-xs uppercase transition shadow-xs cursor-pointer">+ Agregar al Pedido</button>`;
         if (status === "AGOTADO") {
           actionBtn = `<button disabled class="w-full bg-slate-100 text-slate-400 font-bold py-2.5 px-3 rounded-xl text-xs uppercase cursor-not-allowed">Sin Existencia</button>`;
         } else if (status === "LIMITE") {
@@ -862,35 +844,40 @@
 
         return `
           <article class="bg-white rounded-2xl border border-slate-200 hover:border-brand-secondary hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden group">
+            <!-- Cabecera Tarjeta -->
             <div class="px-3.5 pt-3 pb-2 flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${safeCodeHtml}</span>
+              <span class="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${item.codigo}</span>
               ${badgeHtml}
             </div>
 
-            <div onclick="openProductModal('${safeJsCode}')" class="relative h-48 bg-white px-4 py-2 flex items-center justify-center cursor-pointer overflow-hidden">
-              <img
-                src="${escapeHtml(item.imagenPrincipal)}"
+            <!-- Imagen Producto -->
+            <div onclick="openProductModal('${safeCode}')" class="relative h-48 bg-white px-4 py-2 flex items-center justify-center cursor-pointer overflow-hidden">
+              <img 
+                src="${item.imagenPrincipal}" 
                 data-fallbacks="${fallbacksAttr}"
                 data-fallback-idx="0"
                 onerror="handleImgFallback(this)"
-                alt="${safeNameHtml}"
-                class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+                alt="${item.producto}" 
+                class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300" 
               />
             </div>
 
+            <!-- Cuerpo Tarjeta -->
             <div class="p-4 pt-2 flex-1 flex flex-col border-t border-slate-100">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-brand-secondary mb-1">${safeCatHtml}</div>
-              <h4 onclick="openProductModal('${safeJsCode}')" class="font-bold text-sm text-slate-900 leading-snug mb-1.5 cursor-pointer hover:text-brand-accent line-clamp-2">
-                ${safeNameHtml}
+              <div class="text-[10px] font-bold uppercase tracking-wider text-brand-secondary mb-1">${item.categoria}</div>
+              <h4 onclick="openProductModal('${safeCode}')" class="font-bold text-sm text-slate-900 leading-snug mb-1.5 cursor-pointer hover:text-brand-accent line-clamp-2">
+                ${item.producto}
               </h4>
-              <p class="text-xs text-slate-500 line-clamp-2 mb-3 flex-1">${safeDescHtml}</p>
+              <p class="text-xs text-slate-500 line-clamp-2 mb-3 flex-1">${item.descripcion || "Producto de calidad garantizada Hierro Sammy."}</p>
 
+              <!-- Bloque Precio -->
               <div class="bg-brand-surface rounded-xl p-2.5 mb-3 border border-slate-200/70">
                 ${priceHtml}
               </div>
 
+              <!-- Botones -->
               <div class="flex items-center gap-2">
-                <button onclick="openProductModal('${safeJsCode}')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition cursor-pointer" title="Ver Ficha">
+                <button onclick="openProductModal('${safeCode}')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition cursor-pointer" title="Ver Ficha">
                   👁
                 </button>
                 <div class="flex-1">${actionBtn}</div>
@@ -1025,21 +1012,21 @@
           totalItems += entry.qty;
           totalUsd += lineUsd;
           const reachedLimit = entry.qty >= prod.stock;
-          const safeJsCode = escapeJsSingleQuote(prod.codigo);
+          const safeCode = prod.codigo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
           return `
             <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3 shadow-2xs">
               <div class="flex-1 min-w-0">
-                <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${escapeHtml(prod.codigo)}</span>
-                <div class="font-bold text-xs text-slate-900 truncate mt-1">${escapeHtml(prod.producto)}</div>
+                <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${prod.codigo}</span>
+                <div class="font-bold text-xs text-slate-900 truncate mt-1">${prod.producto}</div>
                 <div class="text-xs font-extrabold text-brand-primary mt-0.5">
                   $${lineUsd.toFixed(2)} <span class="text-slate-400 font-normal">| Bs. ${lineBs.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               </div>
               <div class="flex items-center bg-slate-100 rounded-lg border border-slate-300 text-brand-primary">
-                <button onclick="updateCartQty('${safeJsCode}', -1)" class="w-7 h-7 font-extrabold text-brand-primary hover:bg-slate-200 rounded-l-lg cursor-pointer">−</button>
+                <button onclick="updateCartQty('${safeCode}', -1)" class="w-7 h-7 font-extrabold text-brand-primary hover:bg-slate-200 rounded-l-lg cursor-pointer">−</button>
                 <span class="min-w-7 px-1 text-center text-xs font-extrabold text-brand-primary select-none">${entry.qty}</span>
-                <button onclick="updateCartQty('${safeJsCode}', 1)" ${reachedLimit ? "disabled" : ""} class="w-7 h-7 font-extrabold rounded-r-lg ${reachedLimit ? "text-slate-300 cursor-not-allowed" : "text-brand-primary hover:bg-slate-200 cursor-pointer"}">+</button>
+                <button onclick="updateCartQty('${safeCode}', 1)" ${reachedLimit ? "disabled" : ""} class="w-7 h-7 font-extrabold rounded-r-lg ${reachedLimit ? "text-slate-300 cursor-not-allowed" : "text-brand-primary hover:bg-slate-200 cursor-pointer"}">+</button>
               </div>
             </div>
           `;
@@ -1114,7 +1101,7 @@
         ? "bg-amber-600 text-white"
         : "bg-brand-primary text-white";
       toast.className = `toast-anim pointer-events-auto ${colors} px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2`;
-      toast.innerHTML = `<span>${type === "error" ? "⚠️" : "✔"}</span><span>${escapeHtml(message)}</span>`;
+      toast.innerHTML = `<span>${type === "error" ? "⚠️" : "✔"}</span><span>${message}</span>`;
       container.appendChild(toast);
       setTimeout(() => toast.remove(), 3200);
     }
@@ -1123,3 +1110,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
